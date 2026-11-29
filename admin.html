@@ -230,6 +230,43 @@
         </div>
       </div>
 
+      <div class="row">
+  <div>
+    <label>전화번호</label>
+    <input type="text" id="cp-phone" placeholder="예: 054-741-0000" />
+  </div>
+  <div>
+    <label>휴무일</label>
+    <input type="text" id="cp-closed" placeholder="예: 연중무휴 / 매주 화요일" />
+  </div>
+</div>
+<div class="row">
+  <div>
+    <label>주중 영업시간</label>
+    <input type="text" id="cp-weekday" placeholder="예: 11:00 ~ 21:00" />
+  </div>
+  <div>
+    <label>주말 영업시간</label>
+    <input type="text" id="cp-weekend" placeholder="예: 11:00 ~ 22:00" />
+  </div>
+</div>
+<div>
+  <label>매장 주소 (지도 연동용)</label>
+  <input type="text" id="cp-address" placeholder="예: 경북 경주시 포석로 1050" />
+</div>
+<div>
+  <label>홈페이지 · 인스타그램 URL (선택)</label>
+  <input type="url" id="cp-homepage" placeholder="https://instagram.com/..." />
+</div>
+<div>
+  <label>상세 혜택 및 유의사항</label>
+  <textarea id="cp-notice" rows="3" placeholder="- 메인 메뉴 주문 시 10% 할인&#10;* 타 쿠폰 중복 불가"></textarea>
+</div>
+<div>
+  <label>해시태그 (선택)</label>
+  <input type="text" id="cp-tags" placeholder="예: #황리단길맛집 #경주한식 #경주여행" />
+</div>
+
       <!-- 3-1. 🅿️ 주차장 관리 탭 -->
       <div id="parking-tab" class="hidden">
         <div class="card" id="parking-form-card">
@@ -595,6 +632,15 @@
         imageUrl = sb.storage.from('events').getPublicUrl(fileName).data.publicUrl;
       }
       const payload = {
+        phone: document.getElementById('cp-phone').value.trim() || null,
+weekday_hours: document.getElementById('cp-weekday').value.trim() || null,
+weekend_hours: document.getElementById('cp-weekend').value.trim() || null,
+closed_days: document.getElementById('cp-closed').value.trim() || null,
+address: document.getElementById('cp-address').value.trim() || null,
+homepage_url: document.getElementById('cp-homepage').value.trim() || null,
+notice: document.getElementById('cp-notice').value.trim() || null,
+tags: document.getElementById('cp-tags').value.trim() || null,
+        
         area: document.getElementById('cp-area').value,
 category: document.getElementById('cp-category').value,
         category: document.getElementById('ev-category').value,
