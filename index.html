@@ -496,6 +496,8 @@
             }
 
             async function trackVisits() {
+                // 관리자 제외 설정이 켜져 있으면 방문수 증가 안 함
+                const isExcludedAdmin = localStorage.getItem('tg_ignore_visit') === '1';
                 const totalEl = document.getElementById('total-visit-count');
                 const todayEl = document.getElementById('today-visit-count');
                 if (!totalEl || !todayEl) return;
