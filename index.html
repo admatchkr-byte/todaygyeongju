@@ -451,14 +451,21 @@
                 }
             }
 
-            async function trackVisits() {
-                const isExcludedAdmin = localStorage.getItem('tg_ignore_visit') === '1';
+           async function trackVisits() {
                 const totalEl = document.getElementById('total-visit-count');
                 const todayEl = document.getElementById('today-visit-count');
                 if (!totalEl || !todayEl) return;
 
                 try {
                     const sb = getSupabaseClient();
+                    const { data: { session } } = await sb.auth.getSession();
+                    const isAdminSession = Boolean(session && session.user && session.user.email);
+
+                    if (isAdminSession) {
+                        localStorage.setItem('tg_ignore_visit', '1');
+                    }
+
+                    const isExcludedAdmin = localStorage.getItem('tg_ignore_visit') === '1' || isAdminSession;
                     const todayKey = 'tg_visited_' + getTodayKst();
                     const alreadyVisitedToday = localStorage.getItem(todayKey) === '1';
 
