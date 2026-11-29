@@ -778,7 +778,9 @@
                                 <option value="2">★★☆☆☆</option>
                                 <option value="1">★☆☆☆☆</option>
                             </select>
-                            <span class="text-xs text-[#7a6c5d]">작성자: <strong id="reviewAuthorName" class="text-[#2c2522]">-</strong></span>
+                           <div class="flex items-center gap-2 text-xs text-[#7a6c5d]">
+    <span>작성자: <strong id="reviewAuthorName" class="text-[#2c2522]">-</strong></span>
+    <button type="button" onclick="logoutUser()" class="text-[11px] text-gray-400 hover:text-rose-600 underline">로그아웃</button>
                         </div>
                         <div class="flex gap-2 items-stretch">
                             <textarea id="reviewContent" rows="2" maxlength="300" required placeholder="매장 이용후기를 작성해 주세요"
