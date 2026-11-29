@@ -28,142 +28,119 @@
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-    <!-- 상단 갈색 앱 스타일 헤더 (우측 카카오 로그인 버튼 복구됨) -->
-    <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
-        <div class="max-w-2xl mx-auto px-4 h-13 py-3 flex items-center justify-between gap-2">
-            <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/90 hover:text-white shrink-0">
-                <span class="text-base leading-none">‹</span>
-                <span>홈</span>
-            </a>
-            <h1 class="text-base md:text-lg font-bold tracking-tight truncate">오늘의 경주 쿠폰북</h1>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="headerAuthBtn" class="text-[11px] font-bold bg-[#fee500] text-[#3c1e1e] px-2.5 py-1 rounded-lg hover:brightness-95 transition">
-                    카카오 로그인
-                </button>
+    <!-- ==================== 1. 쿠폰북 목록 화면 ==================== -->
+    <div id="listView">
+        <!-- 상단 갈색 헤더 (제주도민쿠폰 앱 상단 구조) -->
+        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+            <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white">
+                    <span class="text-lg leading-none">‹</span>
+                    <span>홈</span>
+                </a>
+                <h1 class="text-base md:text-lg font-bold tracking-tight">오늘의 경주 쿠폰북</h1>
                 <button type="button" onclick="toggleSearchBar()" aria-label="매장 검색" class="p-1 text-white/95 hover:text-white">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </button>
             </div>
-        </div>
 
-        <!-- 돋보기 클릭 시 열리는 검색바 -->
-        <div id="searchBarWrap" class="hidden bg-[#693721] px-4 pb-3">
-            <div class="max-w-2xl mx-auto relative">
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="매장명, 할인 혜택, 해시태그 검색"
-                    class="w-full bg-white text-[#2c2522] rounded-xl px-3.5 py-2 pr-8 text-xs md:text-sm focus:outline-none"
-                >
-                <button type="button" onclick="clearSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-700 font-bold">✕</button>
-            </div>
-        </div>
-
-        <!-- 1단 권역 탭 (전체보기 / 황리단길 / 시내·대릉원 / 보문·불국사) -->
-        <div class="bg-[#7b432a] border-t border-white/10">
-            <div id="areaTabs" class="max-w-2xl mx-auto grid grid-cols-4 text-center text-xs md:text-sm">
-                <button type="button" data-area="전체" class="area-btn py-2.5 font-bold bg-[#faf8f5] text-[#7b432a] rounded-t-md transition">전체보기</button>
-                <button type="button" data-area="황리단길" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">황리단길</button>
-                <button type="button" data-area="시내권" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">시내·대릉원</button>
-                <button type="button" data-area="보문·불국사" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">보문·불국사</button>
-            </div>
-        </div>
-
-        <!-- 2단 업종 카테고리 탭 (전체 / 맛집 / 카페 / 숙소 / 소품·체험) -->
-        <div class="bg-white text-[#5c534e] border-b border-[#e8e2d8]">
-            <div id="categoryTabs" class="max-w-2xl mx-auto px-4 flex items-center gap-5 overflow-x-auto no-scrollbar text-xs md:text-sm">
-                <button type="button" data-cat="전체" class="cat-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0">전체</button>
-                <button type="button" data-cat="맛집" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">맛집</button>
-                <button type="button" data-cat="카페" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">카페</button>
-                <button type="button" data-cat="숙소" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">숙소</button>
-                <button type="button" data-cat="소품·체험" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">소품·체험</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- 메인 영역 -->
-    <main class="max-w-2xl mx-auto w-full flex-grow pb-12">
-
-        <!-- 오늘의 추천 혜택 가로 스와이프 섹션 -->
-        <section class="pt-5 pb-4 px-4">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm md:text-base font-bold text-[#7b432a]">오늘의 추천 혜택</h2>
-                <span id="recommendCount" class="text-xs text-[#8d7f70] font-medium">0곳</span>
-            </div>
-
-            <div id="recommendSlider" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
-                <div class="w-full text-center py-8 text-xs text-gray-400">혜택을 불러오는 중입니다...</div>
-            </div>
-        </section>
-
-        <!-- 구분선 -->
-        <div class="h-2 bg-[#f1ece4] border-y border-[#e8e2d8]"></div>
-
-        <!-- 전체 매장 리스트 헤더 (총 N개 매장 + 최신순 / 인기순 / 마감임박순) -->
-        <section class="px-4 pt-4">
-            <div class="flex items-center justify-between pb-3 border-b border-[#ece5db]">
-                <span id="totalStoreCount" class="text-xs md:text-sm font-bold text-[#2c2522]">총 0개 매장</span>
-                <div id="sortTabs" class="flex items-center gap-2.5 text-xs">
-                    <button type="button" data-sort="latest" class="sort-btn font-bold text-[#2c2522]">✓ 최신순</button>
-                    <button type="button" data-sort="popular" class="sort-btn font-medium text-[#8d7f70]">인기순</button>
-                    <button type="button" data-sort="ending" class="sort-btn font-medium text-[#8d7f70]">마감임박순</button>
+            <!-- 돋보기 클릭 시 열리는 검색바 -->
+            <div id="searchBarWrap" class="hidden bg-[#633420] px-4 pb-3">
+                <div class="max-w-2xl mx-auto relative">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="매장명, 할인 혜택, 해시태그 검색"
+                        class="w-full bg-white text-[#2c2522] rounded-xl px-3.5 py-2 pr-8 text-xs md:text-sm focus:outline-none"
+                    >
+                    <button type="button" onclick="clearSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-700 font-bold">✕</button>
                 </div>
             </div>
 
-            <!-- 매장 리스트 -->
-            <div id="couponListContainer" class="divide-y divide-[#ece5db]">
-                <div class="py-12 text-center text-xs text-gray-400">매장 목록을 불러오는 중입니다...</div>
+            <!-- 1단 권역 탭 (전체보기 / 황리단길 / 시내·대릉원 / 보문·불국사) -->
+            <div class="bg-[#7b432a] border-t border-white/10">
+                <div id="areaTabs" class="max-w-2xl mx-auto grid grid-cols-4 text-center text-xs md:text-sm">
+                    <button type="button" data-area="전체" class="area-btn py-2.5 font-bold bg-[#faf8f5] text-[#7b432a] rounded-t-md transition">전체보기</button>
+                    <button type="button" data-area="황리단길" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">황리단길</button>
+                    <button type="button" data-area="시내권" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">시내·대릉원</button>
+                    <button type="button" data-area="보문·불국사" class="area-btn py-2.5 font-medium text-white/90 hover:text-white transition">보문·불국사</button>
+                </div>
             </div>
-        </section>
-    </main>
 
-    <!-- 매장 상세 & 쿠폰 사용 모달 -->
-    <div id="storeDetailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs">
-        <div class="bg-[#fffdf9] border-t sm:border border-[#e6d5c3] rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
-            <button type="button" onclick="closeStoreModal()" class="sticky top-3 float-right mr-3.5 mt-3.5 z-20 text-gray-500 hover:text-[#7b432a] text-base font-bold w-8 h-8 rounded-full bg-white/95 border border-[#e6d5c3] shadow-xs flex items-center justify-center">✕</button>
+            <!-- 2단 업종 탭 (전체 / 맛집 / 카페 / 숙소 / 소품·체험) -->
+            <div class="bg-white text-[#5c534e] border-b border-[#e8e2d8]">
+                <div id="categoryTabs" class="max-w-2xl mx-auto px-4 flex items-center gap-6 overflow-x-auto no-scrollbar text-xs md:text-sm">
+                    <button type="button" data-cat="전체" class="cat-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0">전체</button>
+                    <button type="button" data-cat="맛집" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">맛집</button>
+                    <button type="button" data-cat="카페" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">카페</button>
+                    <button type="button" data-cat="숙소" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">숙소</button>
+                    <button type="button" data-cat="소품·체험" class="cat-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">소품·체험</button>
+                </div>
+            </div>
+        </header>
 
-            <div id="storeModalBody" class="p-5 pt-3 clear-both"></div>
-
-            <!-- 방문자 이용후기 영역 -->
-            <div class="px-5 pb-8 pt-5 border-t border-[#e8e2d8] bg-[#faf8f5]">
+        <!-- 목록 본문 -->
+        <main class="max-w-2xl mx-auto w-full pb-12">
+            <!-- 오늘의 추천 혜택 가로 스와이프 -->
+            <section class="pt-5 pb-4 px-4">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm md:text-base font-bold text-[#2c2522]">
-                        💬 방문자 이용후기 <span id="reviewCountBadge" class="text-[#7b432a]">0</span>
-                    </h3>
-                    <span id="reviewAvgBadge" class="text-xs font-bold text-amber-700"></span>
+                    <h2 class="text-sm md:text-base font-bold text-[#7b432a]">오늘의 추천 혜택</h2>
+                    <span id="recommendCount" class="text-xs text-[#8d7f70] font-medium">0곳</span>
+                </div>
+                <div id="recommendSlider" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+                    <div class="w-full text-center py-8 text-xs text-gray-400">혜택을 불러오는 중입니다...</div>
+                </div>
+            </section>
+
+            <div class="h-2 bg-[#f1ece4] border-y border-[#e8e2d8]"></div>
+
+            <!-- 총 N개 매장 + 정렬 -->
+            <section class="px-4 pt-4">
+                <div class="flex items-center justify-between pb-3 border-b border-[#ece5db]">
+                    <span id="totalStoreCount" class="text-xs md:text-sm font-bold text-[#2c2522]">총 0개 매장</span>
+                    <div id="sortTabs" class="flex items-center gap-2.5 text-xs">
+                        <button type="button" data-sort="latest" class="sort-btn font-bold text-[#2c2522]">✓ 최신순</button>
+                        <button type="button" data-sort="popular" class="sort-btn font-medium text-[#8d7f70]">인기순</button>
+                        <button type="button" data-sort="ending" class="sort-btn font-medium text-[#8d7f70]">마감임박순</button>
+                    </div>
                 </div>
 
-                <!-- 미로그인 안내 -->
-                <div id="reviewLoginBox" class="bg-[#fffbe6] border border-[#f0e199] rounded-xl p-3.5 text-center mb-4">
-                    <p class="text-xs text-[#4a403a] font-medium mb-2">매장 이용후기는 카카오톡 로그인 후 작성할 수 있습니다.</p>
-                    <button type="button" onclick="loginWithKakao()" class="inline-flex items-center gap-1.5 bg-[#fee500] hover:brightness-95 text-[#3c1e1e] font-bold text-xs px-4 py-2 rounded-lg transition">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.64 6.72l-.96 3.56c-.08.29.24.53.5.37l4.23-2.81c.52.07 1.05.11 1.59.11 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
-                        <span>카카오 로그인하고 후기 남기기</span>
-                    </button>
+                <div id="couponListContainer" class="divide-y divide-[#ece5db]">
+                    <div class="py-12 text-center text-xs text-gray-400">매장 목록을 불러오는 중입니다...</div>
                 </div>
+            </section>
+        </main>
+    </div>
 
-                <!-- 로그인 시 후기 입력 폼 -->
-                <form id="reviewForm" class="hidden bg-white border border-[#e6d5c3] rounded-xl p-3.5 mb-4 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span class="text-[#6b5b4d]">작성자: <strong id="reviewAuthorName" class="text-[#7b432a]">-</strong></span>
-                        <select id="reviewRating" class="bg-[#faf6f0] border border-[#e6d5c3] rounded-lg px-2.5 py-1 text-xs font-bold text-amber-700">
-                            <option value="5">★★★★★ (5점 · 최고예요)</option>
-                            <option value="4">★★★★☆ (4점 · 만족해요)</option>
-                            <option value="3">★★★☆☆ (3점 · 보통이에요)</option>
-                            <option value="2">★★☆☆☆ (2점 · 아쉬워요)</option>
-                            <option value="1">★☆☆☆☆ (1점 · 별로예요)</option>
-                        </select>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="reviewContent" maxlength="300" required placeholder="쿠폰 사용 경험과 매장 후기를 남겨주세요" class="flex-1 bg-[#faf8f5] border border-[#e6d5c3] rounded-lg px-3 py-2 text-xs md:text-sm">
-                        <button type="submit" id="reviewSubmitBtn" class="shrink-0 bg-[#7b432a] hover:bg-[#633420] text-white font-bold px-4 py-2 rounded-lg text-xs">등록</button>
-                    </div>
-                </form>
+    <!-- ==================== 2. 매장 상세 페이지 (제주도민쿠폰 상세 화면 그대로) ==================== -->
+    <div id="detailView" class="hidden min-h-screen bg-[#f4f1ec] pb-20">
+        <!-- 상세 상단 바 -->
+        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+            <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+                <button type="button" onclick="closeStoreDetail()" class="inline-flex items-center gap-1 text-white/95 hover:text-white pr-3">
+                    <span class="text-xl leading-none">‹</span>
+                </button>
+                <h2 id="detailHeaderTitle" class="text-sm md:text-base font-bold truncate px-2">[황리단길] 매장명</h2>
+                <div class="w-6"></div>
+            </div>
+        </header>
 
-                <!-- 후기 목록 -->
-                <div id="reviewList" class="space-y-2.5"></div>
+        <!-- 상세 콘텐츠 컨테이너 -->
+        <div id="detailContentWrap" class="max-w-2xl mx-auto"></div>
+
+        <!-- 하단 고정 전화하기 바 + 맨 위로 버튼 (IMG_1748 / IMG_1749 동일 구조) -->
+        <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-[#e6d5c3] p-2.5">
+            <div class="max-w-2xl mx-auto flex items-center gap-2">
+                <a id="bottomCallBtn" href="tel:" class="flex-1 bg-[#7b432a] hover:bg-[#633420] text-white font-bold text-sm py-3 rounded-lg text-center tracking-wide transition">
+                    전화하기
+                </a>
+                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="맨 위로"
+                    class="w-11 h-11 rounded-full bg-white border border-[#2c2522] text-[#2c2522] flex items-center justify-center shrink-0 shadow-xs hover:bg-[#faf6f0]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
@@ -247,40 +224,12 @@
             }
         };
 
-        window.logoutUser = async () => {
-            await sb.auth.signOut();
-            currentUser = null;
-            isAdmin = false;
-            updateAuthUI();
-        };
-
-        function updateAuthUI() {
-            const headerBtn = document.getElementById('headerAuthBtn');
-            const reviewLoginBox = document.getElementById('reviewLoginBox');
-            const reviewForm = document.getElementById('reviewForm');
-            const reviewAuthorName = document.getElementById('reviewAuthorName');
-
-            if (currentUser) {
-                const name = getUserDisplayName(currentUser);
-                headerBtn.textContent = `${name}님`;
-                headerBtn.onclick = () => {
-                    if (confirm(`${name}님, 로그아웃 하시겠습니까?`)) logoutUser();
-                };
-                reviewLoginBox.classList.add('hidden');
-                reviewForm.classList.remove('hidden');
-                reviewAuthorName.textContent = name;
-            } else {
-                headerBtn.textContent = '카카오 로그인';
-                headerBtn.onclick = loginWithKakao;
-                reviewLoginBox.classList.remove('hidden');
-                reviewForm.classList.add('hidden');
-            }
-        }
-
         sb.auth.onAuthStateChange((_event, session) => {
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
+            if (activeCouponId) {
+                updateReviewFormAuth();
+            }
         });
 
         // ==================== 탭 & 정렬 이벤트 ====================
@@ -328,7 +277,7 @@
             renderAll();
         });
 
-        // ==================== 데이터 불러오기 & 렌더링 ====================
+        // ==================== 목록 데이터 로드 & 렌더링 ====================
         async function loadCoupons() {
             const { data, error } = await sb
                 .from('coupons')
@@ -391,7 +340,7 @@
                     const circleBadge = getCircleDiscountLabel(cp.discount_info);
 
                     return `
-                        <article onclick="openStoreModal(${cp.id})" class="shrink-0 w-[68%] sm:w-[46%] snap-start bg-white rounded-2xl overflow-hidden border border-[#e6d5c3] shadow-xs cursor-pointer">
+                        <article onclick="openStoreDetail(${cp.id})" class="shrink-0 w-[68%] sm:w-[46%] snap-start bg-white rounded-2xl overflow-hidden border border-[#e6d5c3] shadow-xs cursor-pointer">
                             <div class="relative h-36 bg-[#f4ebd9] flex items-center justify-center overflow-hidden">
                                 ${thumbImg
                                     ? `<img src="${esc(thumbImg)}" loading="lazy" alt="${esc(cp.store_name)}" class="w-full h-full object-cover">`
@@ -445,7 +394,7 @@
                 const validText = cp.valid_until ? `~${cp.valid_until.slice(5).replace('-', '.')}까지` : '상시 사용';
 
                 return `
-                    <article onclick="openStoreModal(${cp.id})" class="py-4 flex items-center justify-between gap-3.5 cursor-pointer hover:bg-[#f7f2ea]/60 transition ${isClosed ? 'opacity-65' : ''}">
+                    <article onclick="openStoreDetail(${cp.id})" class="py-4 flex items-center justify-between gap-3.5 cursor-pointer hover:bg-[#f7f2ea]/60 transition ${isClosed ? 'opacity-65' : ''}">
                         <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#f4ebd9] border border-[#e6d5c3] shrink-0 flex items-center justify-center">
                             ${thumbImg
                                 ? `<img src="${esc(thumbImg)}" loading="lazy" alt="${esc(cp.store_name)}" class="w-full h-full object-cover">`
@@ -473,12 +422,13 @@
             }).join('');
         }
 
-        // ==================== 매장 상세 모달 ====================
-        window.openStoreModal = async (couponId) => {
+        // ==================== 매장 상세 페이지 열기 (IMG_1748 + IMG_1749 구조) ====================
+        window.openStoreDetail = async (couponId) => {
             const cp = allCoupons.find(item => item.id === couponId);
             if (!cp) return;
             activeCouponId = couponId;
 
+            const areaName = cp.area || '황리단길';
             const today = getTodayKst();
             const hasLimit = cp.total_quantity !== null && cp.total_quantity !== undefined;
             const total = hasLimit ? Number(cp.total_quantity) : null;
@@ -495,93 +445,197 @@
 
             const mapQuery = encodeURIComponent(cp.address || `경주 ${cp.store_name}`);
             const validText = cp.valid_until ? `${cp.valid_until.replace(/-/g, '.')}까지` : '상시 사용 가능';
-            const noticeText = cp.notice || cp.description || '결제 전 직원에게 본 쿠폰 화면을 제시해 주세요.';
+            const noticeText = cp.notice || cp.description || `- ${cp.discount_info}\n* 타 쿠폰 및 혜택 중복 사용 불가\n* 결제 전 직원에게 쿠폰 화면을 제시해 주세요.`;
 
-            document.getElementById('storeModalBody').innerHTML = `
-                ${currentSlideImages.length ? `
-                    <div class="relative h-56 rounded-2xl overflow-hidden bg-[#f4ebd9] border border-[#e6d5c3] mb-4">
-                        <img id="modalSlideImg" src="${esc(currentSlideImages[0])}" alt="${esc(cp.store_name)}" class="w-full h-full object-cover">
-                        ${currentSlideImages.length > 1 ? `
-                            <button type="button" onclick="changeStoreSlide(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 text-white font-bold text-sm">‹</button>
-                            <button type="button" onclick="changeStoreSlide(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 text-white font-bold text-sm">›</button>
-                            <span id="modalSlideCounter" class="absolute bottom-2.5 right-3 bg-black/65 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">1 / ${currentSlideImages.length}</span>
-                        ` : ''}
-                    </div>
-                ` : ''}
+            // 상세 상단 타이틀 & 하단 고정 전화하기 버튼 설정
+            document.getElementById('detailHeaderTitle').textContent = `[${areaName}] ${cp.store_name}`;
+            const callBtn = document.getElementById('bottomCallBtn');
+            if (cp.phone) {
+                callBtn.href = `tel:${cp.phone.replace(/[^0-9+]/g, '')}`;
+                callBtn.textContent = '전화하기';
+                callBtn.onclick = null;
+            } else {
+                callBtn.href = '#';
+                callBtn.textContent = '전화번호 미등록';
+                callBtn.onclick = (e) => { e.preventDefault(); alert('등록된 매장 전화번호가 없습니다.'); };
+            }
 
-                <div class="mb-4">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                        <span class="text-[11px] font-bold bg-[#f4ebd9] text-[#7b432a] px-2.5 py-0.5 rounded-md">${esc(cp.area || '황리단길')}</span>
-                        <span class="text-[11px] font-bold bg-[#f4ebd9] text-[#7b432a] px-2.5 py-0.5 rounded-md">${esc(cp.category || '맛집')}</span>
-                        <span class="text-[11px] font-bold bg-[#7b432a] text-white px-2.5 py-0.5 rounded-md">${esc(cp.discount_info)}</span>
+            // 해시태그 포맷 정리
+            const formattedTags = (cp.tags || '')
+                .split(/[\s,]+/)
+                .filter(Boolean)
+                .map(t => t.startsWith('#') ? t : `#${t}`)
+                .join(' ');
+
+            document.getElementById('detailContentWrap').innerHTML = `
+                <!-- 1. 상단 매장 사진 & 제시용 쿠폰 카드 -->
+                <div class="bg-white border-b border-[#e8e2d8]">
+                    ${currentSlideImages.length ? `
+                        <div class="relative h-60 md:h-72 bg-[#f4ebd9] overflow-hidden">
+                            <img id="detailSlideImg" src="${esc(currentSlideImages[0])}" alt="${esc(cp.store_name)}" class="w-full h-full object-cover">
+                            ${currentSlideImages.length > 1 ? `
+                                <button type="button" onclick="changeDetailSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold">‹</button>
+                                <button type="button" onclick="changeDetailSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold">›</button>
+                                <span id="detailSlideCounter" class="absolute bottom-3 right-3 bg-black/65 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">1 / ${currentSlideImages.length}</span>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+
+                    <!-- 제시용 쿠폰 박스 -->
+                    <div class="p-4">
+                        <div class="bg-[#fbf6ef] border-2 border-dashed border-[#c7a682] rounded-xl p-4 text-center">
+                            <div class="text-[10px] font-bold text-[#7b432a] tracking-wider uppercase mb-0.5">TODAY GYEONGJU COUPON</div>
+                            <div class="text-base md:text-lg font-bold text-[#2c2522]">[${esc(areaName)}] ${esc(cp.store_name)}</div>
+                            <div class="text-lg md:text-xl font-extrabold text-[#7b432a] my-1">${esc(cp.discount_info)}</div>
+                            ${couponImg ? `<img src="${esc(couponImg)}" alt="쿠폰 이미지" class="max-h-44 mx-auto rounded-lg border border-[#e6d5c3] my-2">` : ''}
+                            <div class="text-xs text-[#6b5b4d] mb-3">
+                                유효기간: <strong>${esc(validText)}</strong> · ${hasLimit ? `잔여 ${remaining}개` : `누적 ${issued}명 이용`}
+                            </div>
+                            <button type="button" onclick="claimCoupon(${cp.id})" ${isClosed ? 'disabled' : ''}
+                                class="w-full py-2.5 rounded-lg font-bold text-xs md:text-sm transition ${isClosed ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[#7b432a] hover:bg-[#633420] text-white'}">
+                                ${isExpired ? '기간 만료된 쿠폰입니다' : (isSoldOut ? '선착순 마감되었습니다' : '🎟️ 직원 확인용 쿠폰 사용하기')}
+                            </button>
+                        </div>
                     </div>
-                    <h2 class="text-xl md:text-2xl font-bold font-batang text-[#2c2522]">${esc(cp.store_name)}</h2>
-                    ${cp.tags ? `<p class="text-xs text-[#7b432a] font-medium mt-1">${esc(cp.tags)}</p>` : ''}
                 </div>
 
-                <!-- 제시용 쿠폰 카드 박스 -->
-                <div class="bg-gradient-to-br from-[#fbf6ef] to-[#f3e5d0] border-2 border-dashed border-[#c7a682] rounded-2xl p-4 mb-5 text-center">
-                    <div class="text-[10px] font-bold text-[#7b432a] tracking-wider uppercase mb-1">TODAY GYEONGJU VIP COUPON</div>
-                    <div class="text-base md:text-lg font-bold font-batang text-[#2c2522] mb-0.5">${esc(cp.store_name)}</div>
-                    <div class="text-base md:text-lg font-extrabold text-[#7b432a] mb-2">${esc(cp.discount_info)}</div>
-                    ${couponImg ? `<img src="${esc(couponImg)}" alt="쿠폰 이미지" class="max-h-44 mx-auto rounded-xl border border-[#e6d5c3] mb-3">` : ''}
-                    <div class="text-xs text-[#6b5b4d] mb-3">
-                        유효기간: <strong>${esc(validText)}</strong> · ${hasLimit ? `잔여 수량 <strong>${remaining}개</strong>` : `누적 이용 <strong>${issued}명</strong>`}
-                    </div>
-                    <button type="button" onclick="claimCoupon(${cp.id})" ${isClosed ? 'disabled' : ''}
-                        class="w-full py-2.5 rounded-xl font-bold text-xs md:text-sm transition ${isClosed ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[#7b432a] hover:bg-[#633420] text-white shadow-xs'}">
-                        ${isExpired ? '기간 만료된 쿠폰입니다' : (isSoldOut ? '선착순 마감되었습니다' : '🎟️ 직원 확인용 쿠폰 사용하기')}
-                    </button>
-                </div>
+                <!-- 2. 업체정보 섹션 (IMG_1748 동일 레이아웃) -->
+                <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
+                    <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">업체정보</h3>
+                    <ul class="space-y-2.5 text-xs md:text-sm text-[#3d332c]">
+                        <li class="flex items-center gap-2.5">
+                            <span class="w-6 text-center text-[#2c2522] font-bold">📞</span>
+                            <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">전 화 :</span>
+                            <a href="${cp.phone ? `tel:${esc(cp.phone)}` : '#'}" class="font-medium text-[#2c2522]">${esc(cp.phone || '매장 문의')}</a>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="px-1 py-0.5 text-[9px] font-extrabold border border-[#2c2522] rounded-xs leading-none">OPEN</span>
+                            <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 중 :</span>
+                            <span>${esc(cp.weekday_hours || '매장 문의')}</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="px-1 py-0.5 text-[9px] font-extrabold border border-[#2c2522] rounded-xs leading-none">OPEN</span>
+                            <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 말 :</span>
+                            <span>${esc(cp.weekend_hours || cp.weekday_hours || '매장 문의')}</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <span class="px-1 py-0.5 text-[9px] font-extrabold bg-[#2c2522] text-white rounded-xs leading-none">CLOSED</span>
+                            <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">휴 일 :</span>
+                            <span>${esc(cp.closed_days || '연중무휴')}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-6 text-center text-[#2c2522] font-bold">🏠</span>
+                            <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 소 :</span>
+                            <span class="flex-1 leading-snug">${esc(cp.address || `경주시 ${areaName} 일대`)}</span>
+                        </li>
+                    </ul>
+                </section>
 
-                <!-- 업체 상세정보 -->
-                <div class="bg-white border border-[#e8e2d8] rounded-2xl p-4 space-y-2 text-xs md:text-sm mb-4">
-                    ${cp.phone ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">📞 전화번호</span><a href="tel:${esc(cp.phone)}" class="text-[#2c2522] underline">${esc(cp.phone)}</a></div>` : ''}
-                    ${cp.weekday_hours ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">⏰ 주중 영업</span><span>${esc(cp.weekday_hours)}</span></div>` : ''}
-                    ${cp.weekend_hours ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">⏰ 주말 영업</span><span>${esc(cp.weekend_hours)}</span></div>` : ''}
-                    ${cp.closed_days ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">🗓️ 휴무일</span><span>${esc(cp.closed_days)}</span></div>` : ''}
-                    ${cp.address ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">📍 매장 주소</span><span>${esc(cp.address)}</span></div>` : ''}
-                    ${cp.homepage_url ? `<div class="flex gap-2"><span class="w-22 shrink-0 font-bold text-[#7a6c5d]">🔗 홈페이지</span><a href="${esc(cp.homepage_url)}" target="_blank" rel="noopener noreferrer" class="text-[#7b432a] underline truncate">${esc(cp.homepage_url)}</a></div>` : ''}
-                    <div class="pt-2 border-t border-[#f3ece2]">
-                        <div class="font-bold text-[#7a6c5d] mb-1">📌 혜택 및 이용 유의사항</div>
-                        <p class="text-xs text-[#4a3f35] leading-relaxed whitespace-pre-line">${esc(noticeText)}</p>
-                    </div>
-                </div>
+                <!-- 3. 유의사항 & 해시태그 섹션 (IMG_1748 동일 레이아웃) -->
+                <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
+                    <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">유의사항</h3>
+                    <div class="text-xs md:text-sm font-bold text-[#2c2522] mb-2">[오늘의 경주 쿠폰 혜택]</div>
+                    <div class="text-xs md:text-sm text-[#4a3f35] leading-relaxed whitespace-pre-line mb-5">${esc(noticeText)}</div>
+                    ${formattedTags ? `<p class="text-xs text-[#7a6c5d] leading-relaxed">${esc(formattedTags)}</p>` : ''}
+                </section>
 
-                <!-- 지도 길찾기 -->
-                <div class="flex gap-2">
-                    <a href="https://map.naver.com/p/search/${mapQuery}" target="_blank" rel="noopener noreferrer"
-                       class="flex-1 text-center text-xs font-bold bg-[#03c75a]/10 hover:bg-[#03c75a]/20 text-[#029e47] border border-[#03c75a]/30 py-2.5 rounded-xl transition">
-                        N 네이버 지도
-                    </a>
-                    <a href="https://map.kakao.com/?q=${mapQuery}" target="_blank" rel="noopener noreferrer"
-                       class="flex-1 text-center text-xs font-bold bg-[#fee500]/35 hover:bg-[#fee500]/55 text-[#3c1e1e] border border-[#e5cd00]/50 py-2.5 rounded-xl transition">
-                        🗺️ 카카오맵
-                    </a>
-                </div>
+                <!-- 4. 홈페이지 바로가기(클릭) + 지도 영역 (IMG_1749 동일 레이아웃) -->
+                <section class="bg-white mt-2.5 border-y border-[#e8e2d8] p-4 space-y-3">
+                    ${cp.homepage_url ? `
+                        <a href="${esc(cp.homepage_url)}" target="_blank" rel="noopener noreferrer"
+                           class="block w-full bg-[#7b432a] hover:bg-[#633420] text-white font-bold text-sm py-3 rounded-lg text-center transition">
+                            홈페이지 바로가기(클릭)
+                        </a>
+                    ` : ''}
+
+                    <div class="border border-[#e6d5c3] rounded-xl overflow-hidden bg-[#faf8f5]">
+                        <div class="p-4 text-center border-b border-[#ece5db]">
+                            <div class="text-xs font-bold text-[#7b432a] mb-1">📍 [${esc(areaName)}] ${esc(cp.store_name)}</div>
+                            <div class="text-xs text-[#5c534e]">${esc(cp.address || `경주시 ${areaName}`)}</div>
+                        </div>
+                        <div class="grid grid-cols-2 divide-x divide-[#ece5db] bg-white">
+                            <a href="https://map.naver.com/p/search/${mapQuery}" target="_blank" rel="noopener noreferrer"
+                               class="py-3 text-center text-xs font-bold text-[#029e47] hover:bg-emerald-50/50 transition">
+                                N 네이버 지도 길찾기
+                            </a>
+                            <a href="https://map.kakao.com/?q=${mapQuery}" target="_blank" rel="noopener noreferrer"
+                               class="py-3 text-center text-xs font-bold text-[#3c1e1e] hover:bg-amber-50/60 transition">
+                                🗺️ 카카오맵 길찾기
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. 이용후기 섹션 (IMG_1749 동일 레이아웃: 후기 삭제 정책 + 별점 + 입력창 + 등록) -->
+                <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
+                    <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">
+                        이용후기 <span id="reviewCountBadge" class="text-[#7b432a] text-sm">0</span>
+                    </h3>
+
+                    <div class="text-xs text-[#5c534e] space-y-1 mb-4 leading-relaxed">
+                        <div class="font-semibold text-[#3d332c]">[후기 삭제 정책]</div>
+                        <p>1. 홍보(스팸), 도배, 비방(욕설) 등의 후기</p>
+                        <p>2. 타 업체를 거론하거나 운영에 방해가 될 수 있는 후기</p>
+                        <p class="text-[#7a6c5d]">*이용문의 관련은 업체에 연락바랍니다.</p>
+                    </div>
+
+                    <!-- 미로그인 시 카카오 로그인 안내 -->
+                    <div id="reviewLoginBox" class="bg-[#fffbe6] border border-[#f0e199] rounded-xl p-3.5 text-center mb-4">
+                        <p class="text-xs text-[#4a403a] font-medium mb-2">이용후기는 카카오톡 로그인 후 작성할 수 있습니다.</p>
+                        <button type="button" onclick="loginWithKakao()" class="inline-flex items-center gap-1.5 bg-[#fee500] hover:brightness-95 text-[#3c1e1e] font-bold text-xs px-4 py-2 rounded-lg transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.64 6.72l-.96 3.56c-.08.29.24.53.5.37l4.23-2.81c.52.07 1.05.11 1.59.11 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>
+                            <span>카카오 로그인하고 후기 쓰기</span>
+                        </button>
+                    </div>
+
+                    <!-- 로그인 시 별점 + 입력박스 + 우측 갈색 등록 버튼 (IMG_1749 동일) -->
+                    <form id="reviewForm" class="hidden mb-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <select id="reviewRating" class="bg-white border border-[#d6cfc5] rounded-lg px-3 py-1.5 text-sm font-bold text-[#7b432a]">
+                                <option value="5">★★★★★</option>
+                                <option value="4">★★★★☆</option>
+                                <option value="3">★★★☆☆</option>
+                                <option value="2">★★☆☆☆</option>
+                                <option value="1">★☆☆☆☆</option>
+                            </select>
+                            <span class="text-xs text-[#7a6c5d]">작성자: <strong id="reviewAuthorName" class="text-[#2c2522]">-</strong></span>
+                        </div>
+                        <div class="flex gap-2 items-stretch">
+                            <textarea id="reviewContent" rows="2" maxlength="300" required placeholder="매장 이용후기를 작성해 주세요"
+                                class="flex-1 bg-white border border-[#d6cfc5] rounded-lg p-2.5 text-xs md:text-sm resize-none focus:outline-none focus:border-[#7b432a]"></textarea>
+                            <button type="submit" id="reviewSubmitBtn"
+                                class="w-20 shrink-0 bg-[#7b432a] hover:bg-[#633420] text-white font-bold text-sm rounded-lg transition">
+                                등록
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 등록된 후기 목록 -->
+                    <div id="reviewList" class="divide-y divide-[#ece5db]"></div>
+                </section>
             `;
 
-            updateAuthUI();
-            const modal = document.getElementById('storeDetailModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('listView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+
+            updateReviewFormAuth();
             await loadStoreReviews(couponId);
         };
 
-        window.changeStoreSlide = (dir) => {
-            if (!currentSlideImages.length) return;
-            currentSlideIdx = (currentSlideIdx + dir + currentSlideImages.length) % currentSlideImages.length;
-            const imgEl = document.getElementById('modalSlideImg');
-            const cntEl = document.getElementById('modalSlideCounter');
-            if (imgEl) imgEl.src = currentSlideImages[currentSlideIdx];
-            if (cntEl) cntEl.textContent = `${currentSlideIdx + 1} / ${currentSlideImages.length}`;
+        window.closeStoreDetail = () => {
+            activeCouponId = null;
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('listView').classList.remove('hidden');
         };
 
-        window.closeStoreModal = () => {
-            const modal = document.getElementById('storeDetailModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            activeCouponId = null;
+        window.changeDetailSlide = (dir) => {
+            if (!currentSlideImages.length) return;
+            currentSlideIdx = (currentSlideIdx + dir + currentSlideImages.length) % currentSlideImages.length;
+            const imgEl = document.getElementById('detailSlideImg');
+            const cntEl = document.getElementById('detailSlideCounter');
+            if (imgEl) imgEl.src = currentSlideImages[currentSlideIdx];
+            if (cntEl) cntEl.textContent = `${currentSlideIdx + 1} / ${currentSlideImages.length}`;
         };
 
         window.claimCoupon = async (couponId) => {
@@ -598,16 +652,32 @@
             cp.issued_quantity = nextIssued;
             alert('쿠폰 사용이 확인되었습니다! 직원에게 화면을 보여주세요.');
             renderAll();
-            openStoreModal(couponId);
+            openStoreDetail(couponId);
         };
 
-        // ==================== 매장 이용후기 ====================
+        // ==================== 이용후기 Auth & CRUD ====================
+        function updateReviewFormAuth() {
+            const loginBox = document.getElementById('reviewLoginBox');
+            const form = document.getElementById('reviewForm');
+            const authorLabel = document.getElementById('reviewAuthorName');
+            if (!loginBox || !form) return;
+
+            if (currentUser) {
+                loginBox.classList.add('hidden');
+                form.classList.remove('hidden');
+                if (authorLabel) authorLabel.textContent = getUserDisplayName(currentUser);
+            } else {
+                loginBox.classList.remove('hidden');
+                form.classList.add('hidden');
+            }
+        }
+
         async function loadStoreReviews(couponId) {
             const listEl = document.getElementById('reviewList');
             const cntBadge = document.getElementById('reviewCountBadge');
-            const avgBadge = document.getElementById('reviewAvgBadge');
+            if (!listEl) return;
 
-            listEl.innerHTML = '<div class="text-xs text-gray-400">후기를 불러오는 중...</div>';
+            listEl.innerHTML = '<div class="py-4 text-xs text-gray-400">후기를 불러오는 중...</div>';
 
             const { data, error } = await sb
                 .from('coupon_reviews')
@@ -616,22 +686,15 @@
                 .order('created_at', { ascending: false });
 
             if (error) {
-                listEl.innerHTML = '<div class="text-xs text-rose-500">후기를 불러오지 못했습니다.</div>';
+                listEl.innerHTML = '<div class="py-4 text-xs text-rose-500">후기를 불러오지 못했습니다.</div>';
                 return;
             }
 
             const reviews = data || [];
-            cntBadge.textContent = reviews.length;
-
-            if (reviews.length > 0) {
-                const avg = (reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1);
-                avgBadge.textContent = `★ ${avg} / 5.0`;
-            } else {
-                avgBadge.textContent = '';
-            }
+            if (cntBadge) cntBadge.textContent = reviews.length;
 
             if (reviews.length === 0) {
-                listEl.innerHTML = '<div class="text-xs text-gray-400 py-2">아직 등록된 후기가 없습니다. 첫 후기를 남겨보세요!</div>';
+                listEl.innerHTML = '<div class="py-6 text-center text-xs text-gray-400">등록된 이용후기가 없습니다. 첫 후기를 남겨보세요!</div>';
                 return;
             }
 
@@ -639,22 +702,23 @@
                 const isMine = Boolean(currentUser && rv.user_id && currentUser.id === rv.user_id);
                 const canDel = isAdmin || isMine;
                 return `
-                    <div class="bg-white border border-[#ece4d8] rounded-xl p-3.5">
+                    <div class="py-3.5">
                         <div class="flex items-center justify-between text-xs mb-1">
                             <div>
-                                <span class="text-amber-500 font-bold mr-1">${'★'.repeat(rv.rating || 5)}</span>
+                                <span class="text-[#7b432a] font-bold mr-1.5">${'★'.repeat(rv.rating || 5)}</span>
                                 <strong class="text-[#2c2522]">${esc(rv.author_name)}</strong>
                                 <span class="text-gray-400 ml-1.5">${(rv.created_at || '').slice(0, 10)}</span>
                             </div>
                             ${canDel ? `<button type="button" onclick="deleteStoreReview(${rv.id})" class="text-[11px] text-rose-600 font-bold hover:underline">삭제</button>` : ''}
                         </div>
-                        <p class="text-xs md:text-sm text-[#3d332c] whitespace-pre-line">${esc(rv.content)}</p>
+                        <p class="text-xs md:text-sm text-[#3d332c] whitespace-pre-line leading-relaxed">${esc(rv.content)}</p>
                     </div>
                 `;
             }).join('');
         }
 
-        document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        document.addEventListener('submit', async (e) => {
+            if (e.target.id !== 'reviewForm') return;
             e.preventDefault();
             if (!activeCouponId || !currentUser) return;
 
@@ -695,13 +759,12 @@
             const { data: { session } } = await sb.auth.getSession();
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
             await loadCoupons();
 
             const returnCouponId = sessionStorage.getItem('tg_coupon_return_id');
             if (returnCouponId) {
                 sessionStorage.removeItem('tg_coupon_return_id');
-                openStoreModal(Number(returnCouponId));
+                openStoreDetail(Number(returnCouponId));
             }
         });
     </script>
