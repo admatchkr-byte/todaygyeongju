@@ -170,6 +170,27 @@
                 <input type="text" id="cp-discount" required placeholder="예: 전 메뉴 10% 할인" />
               </div>
             </div>
+
+            <div class="row">
+  <div>
+    <label>권역 *</label>
+    <select id="cp-area">
+      <option value="황리단길">황리단길</option>
+      <option value="시내권">시내·대릉원</option>
+      <option value="보문·불국사">보문·불국사</option>
+    </select>
+  </div>
+  <div>
+    <label>업종 카테고리 *</label>
+    <select id="cp-category">
+      <option value="맛집">맛집</option>
+      <option value="카페">카페</option>
+      <option value="숙소">숙소</option>
+      <option value="소품·체험">소품·체험</option>
+    </select>
+  </div>
+</div>
+            
             <div class="row">
               <div>
                 <label>쿠폰 방식 선택 *</label>
@@ -574,6 +595,8 @@
         imageUrl = sb.storage.from('events').getPublicUrl(fileName).data.publicUrl;
       }
       const payload = {
+        area: document.getElementById('cp-area').value,
+category: document.getElementById('cp-category').value,
         category: document.getElementById('ev-category').value,
         title: document.getElementById('ev-title').value.trim(),
         start_date: document.getElementById('ev-start').value || null,
@@ -698,6 +721,8 @@
       storeImageItems = (cp.store_images || []).map(url => ({ type: 'url', url }));
       renderStoreImagesPreview();
 
+      document.getElementById('cp-area').value = cp.area || '황리단길';
+document.getElementById('cp-category').value = cp.category || '맛집';
       document.getElementById('cp-store').value = cp.store_name || '';
       document.getElementById('cp-discount').value = cp.discount_info || '';
       const hasLimit = cp.total_quantity !== null && cp.total_quantity !== undefined;
