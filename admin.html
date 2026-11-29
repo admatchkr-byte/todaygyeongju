@@ -276,39 +276,54 @@
         </div>
       </div>
 
-      <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 ==================== -->
+      <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 (traffic_guides 테이블 연동) ==================== -->
       <div id="guides-tab" class="tab-panel hidden">
         <div class="card" id="guide-form-card">
           <h2 id="gd-form-title">주차장 · 짐보관소 · 시내버스 등록</h2>
           <form id="guide-form">
-            <div class="row">
+            <div class="row-3">
               <div>
-                <label>구분 *</label>
+                <label>카테고리 *</label>
                 <select id="gd-category">
-                  <option value="주차장">주차장</option>
-                  <option value="짐보관소">짐보관소</option>
-                  <option value="시내버스">시내버스</option>
+                  <option value="parking">🅿️ 황리단길 주차장</option>
+                  <option value="luggage">🧳 짐 보관소</option>
+                  <option value="bus">🚌 KTX · 시내버스</option>
                 </select>
               </div>
               <div>
-                <label>명칭 / 노선번호 *</label>
-                <input type="text" id="gd-title" required placeholder="예: 황남공영주차장 / 10번·11번 순환버스" />
+                <label>배지 문구 (예: 무료주차, 공영주차장)</label>
+                <input type="text" id="gd-badge" placeholder="예: 무료주차 / 공영 / 순환버스" />
+              </div>
+              <div>
+                <label>정렬 순서 (숫자 작을수록 위)</label>
+                <input type="number" id="gd-sort" value="10" min="0" />
               </div>
             </div>
+
             <div class="row">
               <div>
-                <label>운영 시간 / 배차 간격</label>
-                <input type="text" id="gd-hours" placeholder="예: 24시간 운영 / 배차 15~20분" />
+                <label>명칭 / 노선번호 *</label>
+                <input type="text" id="gd-name" required placeholder="예: 쪽샘지구 임시주차장 / 50번·51번" />
               </div>
               <div>
                 <label>요금 안내</label>
-                <input type="text" id="gd-fee" placeholder="예: 최초 30분 500원 / 기본 3,000원" />
+                <input type="text" id="gd-fee" placeholder="예: 무료 / 기본 30분 500원" />
               </div>
             </div>
-            <label>위치 / 주요 정류장</label>
-            <input type="text" id="gd-location" placeholder="예: 경북 경주시 황남동 225-2 (황리단길 도보 3분)" />
+
+            <div class="row">
+              <div>
+                <label>위치 / 거리 / 주요 정류장</label>
+                <input type="text" id="gd-distance" placeholder="예: 황리단길 도보 5분 · 황남동 225-2" />
+              </div>
+              <div>
+                <label>지도 길찾기 검색어 (네이버·카카오맵 연동)</label>
+                <input type="text" id="gd-map-query" placeholder="비워두면 명칭으로 자동 검색" />
+              </div>
+            </div>
+
             <label>상세 안내 및 꿀팁</label>
-            <textarea id="gd-desc" placeholder="예: 주말 12시 이후 만차가 빠르므로 대릉원 공영주차장 이용을 권장합니다."></textarea>
+            <textarea id="gd-desc" placeholder="예: 주말 11시 이전 방문을 추천합니다. 주차면이 넓어 초보 운전자도 편리합니다."></textarea>
 
             <div class="btn-row">
               <button type="submit" id="gd-submit-btn">안내 등록하기</button>
@@ -374,6 +389,12 @@
       String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 
     const getTodayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+    const TRAFFIC_CAT_LABEL = {
+      parking: '🅿️ 주차장',
+      luggage: '🧳 짐보관소',
+      bus: '🚌 KTX·시내버스'
+    };
 
     // 탭 전환
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -479,7 +500,8 @@
     function resetGuideForm() {
       editingGuideId = null;
       document.getElementById('guide-form').reset();
-      document.getElementById('gd-category').value = '주차장';
+      document.getElementById('gd-category').value = 'parking';
+      document.getElementById('gd-sort').value = '10';
       document.getElementById('gd-form-title').textContent = '주차장 · 짐보관소 · 시내버스 등록';
       document.getElementById('gd-submit-btn').textContent = '안내 등록하기';
       document.getElementById('gd-cancel-btn').classList.add('hidden');
@@ -808,9 +830,14 @@
       }
     };
 
-    // ==================== 3. 주차장 · 짐보관 · 버스 관리 ====================
+    // ==================== 3. 주차장 · 짐보관 · 버스 관리 (traffic_guides 테이블) ====================
     async function loadGuides() {
-      const { data, error } = await sb.from('local_guides').select('*').order('created_at', { ascending: false });
+      const { data, error } = await sb
+        .from('traffic_guides')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true });
+
       const list = document.getElementById('guides-list');
       if (error) return (list.textContent = '불러오기 실패: ' + error.message);
       if (!data || !data.length) {
@@ -823,13 +850,13 @@
         <div class="item">
           <div class="item-info">
             <div>
-              <span class="badge">${escapeHtml(gd.category)}</span>
-              <strong>${escapeHtml(gd.title)}</strong>
+              <span class="badge">${escapeHtml(TRAFFIC_CAT_LABEL[gd.category] || gd.category)}</span>
+              ${gd.badge ? `<span class="badge">${escapeHtml(gd.badge)}</span>` : ''}
+              <strong>${escapeHtml(gd.name)}</strong>
+              ${gd.fee ? `<span style="font-size:12px;color:#8c5230;font-weight:700;margin-left:6px;">${escapeHtml(gd.fee)}</span>` : ''}
             </div>
-            <div style="font-size:12px;color:#7a6c5d;margin-top:4px;">
-              ${gd.hours ? `⏰ ${escapeHtml(gd.hours)} · ` : ''}${gd.fee ? `💳 ${escapeHtml(gd.fee)}` : ''}
-            </div>
-            ${gd.location ? `<div style="font-size:12px;color:#8d7f70;margin-top:2px;">📍 ${escapeHtml(gd.location)}</div>` : ''}
+            ${gd.distance ? `<div style="font-size:12px;color:#7a6c5d;margin-top:4px;">📍 ${escapeHtml(gd.distance)}</div>` : ''}
+            ${gd.description ? `<div style="font-size:12px;color:#8d7f70;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(gd.description)}</div>` : ''}
           </div>
           <div class="actions">
             <button class="edit" onclick="editGuide(${gd.id})">수정</button>
@@ -844,14 +871,16 @@
       if (!gd) return;
 
       editingGuideId = gd.id;
-      document.getElementById('gd-category').value = gd.category || '주차장';
-      document.getElementById('gd-title').value = gd.title || '';
-      document.getElementById('gd-hours').value = gd.hours || '';
+      document.getElementById('gd-category').value = gd.category || 'parking';
+      document.getElementById('gd-badge').value = gd.badge || '';
+      document.getElementById('gd-sort').value = gd.sort_order ?? 10;
+      document.getElementById('gd-name').value = gd.name || '';
       document.getElementById('gd-fee').value = gd.fee || '';
-      document.getElementById('gd-location').value = gd.location || '';
+      document.getElementById('gd-distance').value = gd.distance || '';
+      document.getElementById('gd-map-query').value = gd.map_query || '';
       document.getElementById('gd-desc').value = gd.description || '';
 
-      document.getElementById('gd-form-title').textContent = `교통 · 편의 안내 수정 (${gd.title})`;
+      document.getElementById('gd-form-title').textContent = `교통 · 편의 안내 수정 (${gd.name})`;
       document.getElementById('gd-submit-btn').textContent = '수정 저장하기';
       document.getElementById('gd-cancel-btn').classList.remove('hidden');
       document.getElementById('gd-msg').textContent = '';
@@ -863,20 +892,25 @@
       const msg = document.getElementById('gd-msg');
       msg.textContent = '저장 중...';
 
+      const nameVal = document.getElementById('gd-name').value.trim();
+      const mapQueryVal = document.getElementById('gd-map-query').value.trim();
+
       const payload = {
         category: document.getElementById('gd-category').value,
-        title: document.getElementById('gd-title').value.trim(),
-        hours: document.getElementById('gd-hours').value.trim() || null,
+        badge: document.getElementById('gd-badge').value.trim() || null,
+        sort_order: parseInt(document.getElementById('gd-sort').value, 10) || 10,
+        name: nameVal,
         fee: document.getElementById('gd-fee').value.trim() || null,
-        location: document.getElementById('gd-location').value.trim() || null,
+        distance: document.getElementById('gd-distance').value.trim() || null,
+        map_query: mapQueryVal || nameVal,
         description: document.getElementById('gd-desc').value.trim() || null
       };
 
       let error;
       if (editingGuideId) {
-        ({ error } = await sb.from('local_guides').update(payload).eq('id', editingGuideId));
+        ({ error } = await sb.from('traffic_guides').update(payload).eq('id', editingGuideId));
       } else {
-        ({ error } = await sb.from('local_guides').insert([payload]));
+        ({ error } = await sb.from('traffic_guides').insert([payload]));
       }
 
       if (error) return (msg.textContent = '저장 실패: ' + error.message);
@@ -889,7 +923,7 @@
 
     window.deleteGuide = async (id) => {
       if (!confirm('이 안내 항목을 삭제할까요?')) return;
-      const { error } = await sb.from('local_guides').delete().eq('id', id);
+      const { error } = await sb.from('traffic_guides').delete().eq('id', id);
       if (error) alert('삭제 실패: ' + error.message);
       else {
         if (editingGuideId === id) resetGuideForm();
