@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .header h1 { margin: 0; font-size: 22px; color: var(--accent); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
@@ -48,7 +48,7 @@
     button.danger { background: #c94a4a; padding: 6px 12px; font-size: 12px; margin-top: 0; }
     .actions { display: flex; gap: 6px; flex-shrink: 0; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn { margin-top: 0; background: #eee6dc; color: var(--text); }
+    .tab-btn { margin-top: 0; background: #eee6dc; color: var(--text); padding: 10px 15px; font-size: 13px; }
     .tab-btn.active { background: var(--accent); color: #fff; }
     .item {
       display: flex; justify-content: space-between; align-items: center;
@@ -65,14 +65,13 @@
     .msg { font-size: 13px; margin-top: 10px; color: var(--accent); font-weight: 600; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    /* 다중 매장 사진 순서 정렬 미리보기 */
     .photo-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 10px; margin-top: 10px;
     }
     .photo-card {
       position: relative; border: 1px solid var(--border); border-radius: 10px;
-      overflow: hidden; background: #faf6f0; cursor: grab;
+      overflow: hidden; background: #faf6f0;
     }
     .photo-card img { width: 100%; height: 90px; object-fit: cover; display: block; }
     .photo-badge {
@@ -93,7 +92,7 @@
   <div class="container">
     <div class="header">
       <h1>오늘, 경주 관리자</h1>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:10px; align-items:center;">
         <a href="index.html" style="font-size:13px; color:var(--accent); text-decoration:none; font-weight:600;">홈으로 →</a>
         <button id="logout-btn" class="secondary hidden">로그아웃</button>
       </div>
@@ -117,11 +116,13 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="coupons-tab">쿠폰 · 매장 관리</button>
         <button class="tab-btn" data-tab="events-tab">행사 관리</button>
-        <button class="tab-btn" data-tab="community-tab">게시판 · 후기 관리</button>
+        <button class="tab-btn" data-tab="guides-tab">주차장 · 짐보관 · 버스</button>
+        <button class="tab-btn" data-tab="board-tab">자유게시판 관리</button>
+        <button class="tab-btn" data-tab="reviews-tab">매장 후기 관리</button>
       </div>
 
       <!-- ==================== 1. 쿠폰 · 매장 관리 탭 ==================== -->
-      <div id="coupons-tab">
+      <div id="coupons-tab" class="tab-panel">
         <div class="card" id="coupon-form-card">
           <h2 id="cp-form-title">새 제휴 쿠폰 등록</h2>
           <form id="coupon-form">
@@ -194,7 +195,7 @@
             <input type="url" id="cp-homepage" placeholder="https://instagram.com/..." />
 
             <label>상세 혜택 및 유의사항</label>
-            <textarea id="cp-notice" rows="4" placeholder="- 메인 메뉴 결제 시 10% 할인&#10;* 타 쿠폰 및 행사 중복 적용 불가&#10;* 결제 전 직원에게 쿠폰 화면을 제시해 주세요"></textarea>
+            <textarea id="cp-notice" rows="4" placeholder="- 메인 메뉴 결제 시 10% 할인&#10;* 타 쿠폰 및 행사 중복 적용 불가"></textarea>
 
             <label>해시태그 (선택)</label>
             <input type="text" id="cp-tags" placeholder="예: #황리단길맛집 #경주한식 #경주여행" />
@@ -224,7 +225,7 @@
       </div>
 
       <!-- ==================== 2. 행사 관리 탭 ==================== -->
-      <div id="events-tab" class="hidden">
+      <div id="events-tab" class="tab-panel hidden">
         <div class="card" id="event-form-card">
           <h2 id="ev-form-title">새 행사 등록</h2>
           <form id="event-form">
@@ -274,15 +275,67 @@
         </div>
       </div>
 
-      <!-- ==================== 3. 게시판 · 후기 관리 탭 ==================== -->
-      <div id="community-tab" class="hidden">
-        <div class="card">
-          <h2>최근 매장 이용후기 관리</h2>
-          <div id="reviews-admin-list">불러오는 중...</div>
+      <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 ==================== -->
+      <div id="guides-tab" class="tab-panel hidden">
+        <div class="card" id="guide-form-card">
+          <h2 id="gd-form-title">주차장 · 짐보관소 · 시내버스 등록</h2>
+          <form id="guide-form">
+            <div class="row">
+              <div>
+                <label>구분 *</label>
+                <select id="gd-category">
+                  <option value="주차장">주차장</option>
+                  <option value="짐보관소">짐보관소</option>
+                  <option value="시내버스">시내버스</option>
+                </select>
+              </div>
+              <div>
+                <label>명칭 / 노선번호 *</label>
+                <input type="text" id="gd-title" required placeholder="예: 황남공영주차장 / 10번·11번 순환버스" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>운영 시간 / 배차 간격</label>
+                <input type="text" id="gd-hours" placeholder="예: 24시간 운영 / 배차 15~20분" />
+              </div>
+              <div>
+                <label>요금 안내</label>
+                <input type="text" id="gd-fee" placeholder="예: 최초 30분 500원 / 기본 3,000원" />
+              </div>
+            </div>
+            <label>위치 / 주요 정류장</label>
+            <input type="text" id="gd-location" placeholder="예: 경북 경주시 황남동 225-2 (황리단길 도보 3분)" />
+            <label>상세 안내 및 꿀팁</label>
+            <textarea id="gd-desc" placeholder="예: 주말 12시 이후 만차가 빠르므로 대릉원 공영주차장 이용을 권장합니다."></textarea>
+
+            <div class="btn-row">
+              <button type="submit" id="gd-submit-btn">안내 등록하기</button>
+              <button type="button" id="gd-cancel-btn" class="secondary hidden">수정 취소</button>
+            </div>
+            <div id="gd-msg" class="msg"></div>
+          </form>
         </div>
+
         <div class="card">
-          <h2>최근 자유게시판 게시글 관리</h2>
+          <h2>등록된 주차장 · 짐보관 · 버스 목록</h2>
+          <div id="guides-list">불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- ==================== 4. 자유게시판 관리 탭 ==================== -->
+      <div id="board-tab" class="tab-panel hidden">
+        <div class="card">
+          <h2>자유게시판 게시글 관리</h2>
           <div id="posts-admin-list">불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- ==================== 5. 매장 후기 관리 탭 ==================== -->
+      <div id="reviews-tab" class="tab-panel hidden">
+        <div class="card">
+          <h2>매장 이용후기 관리</h2>
+          <div id="reviews-admin-list">불러오는 중...</div>
         </div>
       </div>
     </div>
@@ -300,8 +353,10 @@
     let couponsCache = [];
     let editingCouponId = null;
     let editingImageUrl = '';
-    // storePhotoItems: [{ type: 'url', url } | { type: 'file', file, previewUrl }]
     let storePhotoItems = [];
+
+    let guidesCache = [];
+    let editingGuideId = null;
 
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -313,9 +368,9 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById('coupons-tab').classList.toggle('hidden', btn.dataset.tab !== 'coupons-tab');
-        document.getElementById('events-tab').classList.toggle('hidden', btn.dataset.tab !== 'events-tab');
-        document.getElementById('community-tab').classList.toggle('hidden', btn.dataset.tab !== 'community-tab');
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== btn.dataset.tab);
+        });
       });
     });
 
@@ -381,9 +436,7 @@
       document.getElementById('ev-submit-btn').textContent = '행사 등록하기';
       document.getElementById('ev-cancel-btn').classList.add('hidden');
       document.getElementById('ev-image-hint').classList.add('hidden');
-      document.getElementById('ev-image-hint').textContent = '';
     }
-
     document.getElementById('ev-cancel-btn').addEventListener('click', () => {
       resetEventForm();
       document.getElementById('ev-msg').textContent = '';
@@ -405,12 +458,23 @@
       document.getElementById('cp-submit-btn').textContent = '쿠폰 등록하기';
       document.getElementById('cp-cancel-btn').classList.add('hidden');
       document.getElementById('cp-image-hint').classList.add('hidden');
-      document.getElementById('cp-image-hint').textContent = '';
     }
-
     document.getElementById('cp-cancel-btn').addEventListener('click', () => {
       resetCouponForm();
       document.getElementById('cp-msg').textContent = '';
+    });
+
+    function resetGuideForm() {
+      editingGuideId = null;
+      document.getElementById('guide-form').reset();
+      document.getElementById('gd-category').value = '주차장';
+      document.getElementById('gd-form-title').textContent = '주차장 · 짐보관소 · 시내버스 등록';
+      document.getElementById('gd-submit-btn').textContent = '안내 등록하기';
+      document.getElementById('gd-cancel-btn').classList.add('hidden');
+    }
+    document.getElementById('gd-cancel-btn').addEventListener('click', () => {
+      resetGuideForm();
+      document.getElementById('gd-msg').textContent = '';
     });
 
     // ==================== 인증 ====================
@@ -423,7 +487,9 @@
       if (loggedIn) {
         loadCoupons();
         loadEvents();
-        loadCommunityAdmin();
+        loadGuides();
+        loadBoardAdmin();
+        loadReviewsAdmin();
       }
     }
 
@@ -445,7 +511,7 @@
       checkAuth();
     });
 
-    // ==================== 쿠폰 관리 ====================
+    // ==================== 1. 쿠폰 관리 ====================
     async function loadCoupons() {
       const { data, error } = await sb.from('coupons').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('coupons-list');
@@ -543,7 +609,6 @@
       const msg = document.getElementById('cp-msg');
       msg.textContent = '사진 업로드 및 저장 중...';
 
-      // 1. 매장 다중 사진 순서대로 업로드
       const finalStoreImages = [];
       for (const item of storePhotoItems) {
         if (item.type === 'url') {
@@ -558,7 +623,6 @@
         }
       }
 
-      // 2. 쿠폰 제시용 이미지 업로드
       let imageUrl = editingCouponId ? editingImageUrl : '';
       const file = document.getElementById('cp-image').files[0];
       if (file) {
@@ -621,7 +685,7 @@
       }
     };
 
-    // ==================== 행사 관리 ====================
+    // ==================== 2. 행사 관리 ====================
     async function loadEvents() {
       const { data, error } = await sb.from('events').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('events-list');
@@ -731,39 +795,103 @@
       }
     };
 
-    // ==================== 게시판 · 후기 관리 ====================
-    async function loadCommunityAdmin() {
-      const rvList = document.getElementById('reviews-admin-list');
-      const { data: reviews, error: rvErr } = await sb
-        .from('coupon_reviews')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(20);
-
-      if (rvErr) {
-        rvList.textContent = '후기 불러오기 실패: ' + rvErr.message;
-      } else if (!reviews || !reviews.length) {
-        rvList.textContent = '등록된 매장 후기가 없습니다.';
-      } else {
-        rvList.innerHTML = reviews.map(rv => `
-          <div class="item">
-            <div class="item-info">
-              <div><span class="badge">${'★'.repeat(rv.rating || 5)}</span><strong>${escapeHtml(rv.author_name)}</strong> <span style="font-size:12px;color:#7a6c5d;">(매장 ID #${rv.coupon_id})</span></div>
-              <div style="font-size:13px;color:#4a3f35;margin-top:4px;">${escapeHtml(rv.content)}</div>
-            </div>
-            <div class="actions">
-              <button class="danger" onclick="adminDeleteReview(${rv.id})">삭제</button>
-            </div>
-          </div>
-        `).join('');
+    // ==================== 3. 주차장 · 짐보관 · 버스 관리 ====================
+    async function loadGuides() {
+      const { data, error } = await sb.from('local_guides').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('guides-list');
+      if (error) return (list.textContent = '불러오기 실패: ' + error.message);
+      if (!data || !data.length) {
+        guidesCache = [];
+        return (list.textContent = '등록된 주차장 · 짐보관 · 버스 정보가 없습니다.');
       }
 
+      guidesCache = data;
+      list.innerHTML = data.map(gd => `
+        <div class="item">
+          <div class="item-info">
+            <div>
+              <span class="badge">${escapeHtml(gd.category)}</span>
+              <strong>${escapeHtml(gd.title)}</strong>
+            </div>
+            <div style="font-size:12px;color:#7a6c5d;margin-top:4px;">
+              ${gd.hours ? `⏰ ${escapeHtml(gd.hours)} · ` : ''}${gd.fee ? `💳 ${escapeHtml(gd.fee)}` : ''}
+            </div>
+            ${gd.location ? `<div style="font-size:12px;color:#8d7f70;margin-top:2px;">📍 ${escapeHtml(gd.location)}</div>` : ''}
+          </div>
+          <div class="actions">
+            <button class="edit" onclick="editGuide(${gd.id})">수정</button>
+            <button class="danger" onclick="deleteGuide(${gd.id})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.editGuide = (id) => {
+      const gd = guidesCache.find(item => item.id === id);
+      if (!gd) return;
+
+      editingGuideId = gd.id;
+      document.getElementById('gd-category').value = gd.category || '주차장';
+      document.getElementById('gd-title').value = gd.title || '';
+      document.getElementById('gd-hours').value = gd.hours || '';
+      document.getElementById('gd-fee').value = gd.fee || '';
+      document.getElementById('gd-location').value = gd.location || '';
+      document.getElementById('gd-desc').value = gd.description || '';
+
+      document.getElementById('gd-form-title').textContent = `교통 · 편의 안내 수정 (${gd.title})`;
+      document.getElementById('gd-submit-btn').textContent = '수정 저장하기';
+      document.getElementById('gd-cancel-btn').classList.remove('hidden');
+      document.getElementById('gd-msg').textContent = '';
+      document.getElementById('guide-form-card').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    document.getElementById('guide-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('gd-msg');
+      msg.textContent = '저장 중...';
+
+      const payload = {
+        category: document.getElementById('gd-category').value,
+        title: document.getElementById('gd-title').value.trim(),
+        hours: document.getElementById('gd-hours').value.trim() || null,
+        fee: document.getElementById('gd-fee').value.trim() || null,
+        location: document.getElementById('gd-location').value.trim() || null,
+        description: document.getElementById('gd-desc').value.trim() || null
+      };
+
+      let error;
+      if (editingGuideId) {
+        ({ error } = await sb.from('local_guides').update(payload).eq('id', editingGuideId));
+      } else {
+        ({ error } = await sb.from('local_guides').insert([payload]));
+      }
+
+      if (error) return (msg.textContent = '저장 실패: ' + error.message);
+
+      const wasEditing = !!editingGuideId;
+      resetGuideForm();
+      msg.textContent = wasEditing ? '수정되었습니다!' : '등록되었습니다!';
+      loadGuides();
+    });
+
+    window.deleteGuide = async (id) => {
+      if (!confirm('이 안내 항목을 삭제할까요?')) return;
+      const { error } = await sb.from('local_guides').delete().eq('id', id);
+      if (error) alert('삭제 실패: ' + error.message);
+      else {
+        if (editingGuideId === id) resetGuideForm();
+        loadGuides();
+      }
+    };
+
+    // ==================== 4. 자유게시판 관리 ====================
+    async function loadBoardAdmin() {
       const postList = document.getElementById('posts-admin-list');
       const { data: posts, error: postErr } = await sb
         .from('board_posts')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(30);
 
       if (postErr) {
         postList.textContent = '게시글 불러오기 실패: ' + postErr.message;
@@ -784,18 +912,54 @@
       }
     }
 
+    window.adminDeletePost = async (id) => {
+      if (!confirm('이 게시글과 댓글을 모두 삭제할까요?')) return;
+      const { error } = await sb.from('board_posts').delete().eq('id', id);
+      if (error) alert('삭제 실패: ' + error.message);
+      else loadBoardAdmin();
+    };
+
+    // ==================== 5. 매장 후기 관리 ====================
+    async function loadReviewsAdmin() {
+      const rvList = document.getElementById('reviews-admin-list');
+      const { data: reviews, error: rvErr } = await sb
+        .from('coupon_reviews')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (rvErr) {
+        rvList.textContent = '후기 불러오기 실패: ' + rvErr.message;
+      } else if (!reviews || !reviews.length) {
+        rvList.textContent = '등록된 매장 후기가 없습니다.';
+      } else {
+        rvList.innerHTML = reviews.map(rv => {
+          const store = couponsCache.find(c => c.id === rv.coupon_id);
+          const storeName = store ? store.store_name : `매장 #${rv.coupon_id}`;
+          return `
+            <div class="item">
+              <div class="item-info">
+                <div>
+                  <span class="badge">${escapeHtml(storeName)}</span>
+                  <span class="badge">${'★'.repeat(rv.rating || 5)}</span>
+                  <strong>${escapeHtml(rv.author_name)}</strong>
+                </div>
+                <div style="font-size:13px;color:#4a3f35;margin-top:4px;">${escapeHtml(rv.content)}</div>
+              </div>
+              <div class="actions">
+                <button class="danger" onclick="adminDeleteReview(${rv.id})">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     window.adminDeleteReview = async (id) => {
       if (!confirm('이 매장 후기를 삭제할까요?')) return;
       const { error } = await sb.from('coupon_reviews').delete().eq('id', id);
       if (error) alert('삭제 실패: ' + error.message);
-      else loadCommunityAdmin();
-    };
-
-    window.adminDeletePost = async (id) => {
-      if (!confirm('이 게시글을 삭제할까요?')) return;
-      const { error } = await sb.from('board_posts').delete().eq('id', id);
-      if (error) alert('삭제 실패: ' + error.message);
-      else loadCommunityAdmin();
+      else loadReviewsAdmin();
     };
 
     checkAuth();
