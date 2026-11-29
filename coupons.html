@@ -38,7 +38,6 @@
                 </a>
                 <h1 class="text-base md:text-lg font-bold tracking-tight truncate">오늘의 경주 쿠폰북</h1>
                 <div class="flex items-center gap-2 shrink-0">
-                    
                     <button type="button" onclick="toggleSearchBar()" aria-label="매장 검색" class="p-1 text-white/95 hover:text-white">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -162,7 +161,6 @@
                 <span class="text-[#7b432a]">바로 할인 적용</span>됩니다!
             </p>
 
-            <!-- 자동 생성(또는 등록된) 쿠폰 이미지 -->
             <div class="bg-[#faf6f0] border border-[#e6d5c3] rounded-2xl p-2.5 mb-3.5 shadow-inner">
                 <img id="generatedCouponPreview" src="" alt="할인 쿠폰 이미지" class="w-full max-h-[340px] object-contain mx-auto rounded-xl">
             </div>
@@ -257,11 +255,9 @@
             const validText = cp.valid_until ? `${cp.valid_until.replace(/-/g, '.')}까지 사용 가능` : '상시 사용 가능';
             const todayStr = getTodayKst().replace(/-/g, '.');
 
-            // 1. 외곽 한지 배경
             ctx.fillStyle = '#f5ede0';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 2. 메인 쿠폰 카드 배경
             drawRoundedRect(ctx, 36, 36, 648, 848, 34);
             ctx.fillStyle = '#fffdf9';
             ctx.fill();
@@ -269,7 +265,6 @@
             ctx.strokeStyle = '#d4be9f';
             ctx.stroke();
 
-            // 3. 상단 갈색 헤더 배너
             ctx.save();
             drawRoundedRect(ctx, 36, 36, 648, 130, 34);
             ctx.clip();
@@ -286,7 +281,6 @@
             ctx.font = 'bold 30px sans-serif';
             ctx.fillText('결제 시 이 화면을 보여주세요', 360, 134);
 
-            // 4. 권역 배지
             const badgeText = `📍 ${areaName} 제휴 매장`;
             ctx.font = 'bold 24px sans-serif';
             const badgeW = Math.min(460, ctx.measureText(badgeText).width + 54);
@@ -296,7 +290,6 @@
             ctx.fillStyle = '#7b432a';
             ctx.fillText(badgeText, 360, 237);
 
-            // 5. 상호명 (자동 줄바꿈 지원)
             ctx.fillStyle = '#2c2522';
             ctx.font = 'bold 48px serif';
             const storeLines = wrapCanvasText(ctx, storeName, 560).slice(0, 2);
@@ -306,7 +299,6 @@
                 curY += 58;
             });
 
-            // 6. 점선 절취선 & 좌우 펀칭 홈
             const divY = 435;
             ctx.save();
             ctx.setLineDash([10, 10]);
@@ -326,7 +318,6 @@
             ctx.arc(684, divY, 22, 0, Math.PI * 2);
             ctx.fill();
 
-            // 7. 할인 혜택 하이라이트 박스
             drawRoundedRect(ctx, 76, 478, 568, 175, 24);
             ctx.fillStyle = '#fbf6ef';
             ctx.fill();
@@ -347,7 +338,6 @@
                 discY += 52;
             });
 
-            // 8. 유효기간 및 발급 정보
             ctx.fillStyle = '#4a3f35';
             ctx.font = 'bold 26px sans-serif';
             ctx.fillText(`유효기간 : ${validText}`, 360, 712);
@@ -356,7 +346,6 @@
             ctx.font = '21px sans-serif';
             ctx.fillText(`발급일 ${todayStr} · 타 쿠폰 중복 적용 불가`, 360, 756);
 
-            // 9. 하단 브랜드 서명
             ctx.fillStyle = '#7b432a';
             ctx.font = 'bold 26px serif';
             ctx.fillText('오늘, 경주 (TODAY GYEONGJU)', 360, 832);
@@ -379,7 +368,7 @@
             renderAll();
         };
 
-        // ==================== 카카오 로그인 / 세션 ====================
+        // ==================== 카카오 로그인 / 세션 (후기 작성 시에만 사용) ====================
         function getUserDisplayName(user) {
             if (!user) return '';
             const meta = user.user_metadata || {};
@@ -412,31 +401,9 @@
             }
         };
 
-        window.logoutUser = async () => {
-            await sb.auth.signOut();
-            currentUser = null;
-            isAdmin = false;
-            updateAuthUI();
-        };
-
-        function updateAuthUI() {
-            const headerBtn = document.getElementById('headerAuthBtn');
-            if (currentUser) {
-                const name = getUserDisplayName(currentUser);
-                headerBtn.textContent = `${name}님`;
-                headerBtn.onclick = () => {
-                    if (confirm(`${name}님, 로그아웃 하시겠습니까?`)) logoutUser();
-                };
-            } else {
-                headerBtn.textContent = '카카오 로그인';
-                headerBtn.onclick = loginWithKakao;
-            }
-        }
-
         sb.auth.onAuthStateChange((_event, session) => {
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
             if (activeCouponId) {
                 updateReviewFormAuth();
             }
@@ -676,7 +643,6 @@
                 .join(' ');
 
             document.getElementById('detailContentWrap').innerHTML = `
-                <!-- 1. 상단 매장 사진 & 콤팩트 쿠폰 다운로드 박스 (이미지는 숨기고 버튼 클릭 시 팝업 표시) -->
                 <div class="bg-white border-b border-[#e8e2d8]">
                     ${currentSlideImages.length ? `
                         <div class="relative h-60 md:h-72 bg-[#f4ebd9] overflow-hidden">
@@ -689,7 +655,6 @@
                         </div>
                     ` : ''}
 
-                    <!-- 자리 차지를 줄인 콤팩트 쿠폰 안내 & 다운로드 버튼 -->
                     <div class="p-4">
                         <div class="bg-[#fbf6ef] border border-[#e3d0b9] rounded-2xl p-4">
                             <div class="flex items-start justify-between gap-3 mb-3">
@@ -722,7 +687,7 @@
                     </div>
                 </div>
 
-                <!-- 2. 업체정보 섹션 -->
+                <!-- 업체정보 섹션 -->
                 <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
                     <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">업체정보</h3>
                     <ul class="space-y-2.5 text-xs md:text-sm text-[#3d332c]">
@@ -754,7 +719,7 @@
                     </ul>
                 </section>
 
-                <!-- 3. 유의사항 & 해시태그 섹션 -->
+                <!-- 유의사항 & 해시태그 섹션 -->
                 <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
                     <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">유의사항</h3>
                     <div class="text-xs md:text-sm font-bold text-[#2c2522] mb-2">[오늘의 경주 쿠폰 혜택]</div>
@@ -762,7 +727,7 @@
                     ${formattedTags ? `<p class="text-xs text-[#7a6c5d] leading-relaxed">${esc(formattedTags)}</p>` : ''}
                 </section>
 
-                <!-- 4. 홈페이지 바로가기(클릭) + 지도 영역 -->
+                <!-- 홈페이지 바로가기(클릭) + 지도 영역 -->
                 <section class="bg-white mt-2.5 border-y border-[#e8e2d8] p-4 space-y-3">
                     ${cp.homepage_url ? `
                         <a href="${esc(cp.homepage_url)}" target="_blank" rel="noopener noreferrer"
@@ -789,7 +754,7 @@
                     </div>
                 </section>
 
-                <!-- 5. 이용후기 섹션 -->
+                <!-- 이용후기 섹션 -->
                 <section class="bg-white mt-2.5 border-y border-[#e8e2d8] px-5 py-5">
                     <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">
                         이용후기 <span id="reviewCountBadge" class="text-[#7b432a] text-sm">0</span>
@@ -867,7 +832,6 @@
             if (btn) btn.disabled = true;
 
             try {
-                // 기기당 중복 다운로드 카운트 방지 (이미지는 언제든 다시 열람/저장 가능)
                 const claimedKey = `tg_coupon_claimed_${couponId}`;
                 if (localStorage.getItem(claimedKey) !== '1') {
                     const nextIssued = (cp.issued_quantity ?? 0) + 1;
@@ -886,7 +850,6 @@
                     }
                 }
 
-                // 관리자가 별도로 등록한 쿠폰 이미지가 있으면 우선 사용, 없으면 상호명·할인·기간 자동 이미지 생성
                 const hasCustomCouponImg = cp.image_url && /^https?:\/\//.test(cp.image_url);
                 const imgSrc = hasCustomCouponImg ? cp.image_url : createAutoCouponDataUrl(cp);
 
@@ -1023,7 +986,6 @@
             const { data: { session } } = await sb.auth.getSession();
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
             await loadCoupons();
 
             const returnCouponId = sessionStorage.getItem('tg_coupon_return_id');
