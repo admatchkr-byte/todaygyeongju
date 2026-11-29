@@ -880,6 +880,13 @@
 
         // ==================== 이용후기 Auth & CRUD ====================
         function updateReviewFormAuth() {
+            window.logoutUser = async () => {
+    if (!confirm('로그아웃 하시겠습니까?')) return;
+    await sb.auth.signOut();
+    currentUser = null;
+    isAdmin = false;
+    updateReviewFormAuth();
+};
             const loginBox = document.getElementById('reviewLoginBox');
             const form = document.getElementById('reviewForm');
             const authorLabel = document.getElementById('reviewAuthorName');
