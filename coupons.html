@@ -185,9 +185,9 @@
         }
 
         // 혜택 문구에서 오른쪽 원형 배지에 들어갈 짧은 키워드 추출
-        function extractShortBadge(discount = '') {
-            const pct = discount.match(/(\d+\s*%)/);
-            if (pct) return pct[1].replace(/\s+/g, '');
+       function extractShortBadge(discount = '') {
+            const pct = discount.match(/(\d+)\s*(%|프로)/);
+            if (pct) return `${pct[1]}%`;
             if (discount.includes('무료') || discount.includes('증정') || discount.includes('서비스')) return '증정';
             const won = discount.match(/(\d{1,2}),000원/);
             if (won) return `${won[1]}천원`;
