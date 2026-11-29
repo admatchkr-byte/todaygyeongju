@@ -36,23 +36,72 @@
 <body class="bg-[#faf8f5] text-[#2c2522] min-h-screen flex flex-col justify-between">
 
     <!-- 상단 네비게이션 -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <span class="text-xl font-bold font-batang text-[#8c4a32]">오늘, 경주</span>
-                <span class="text-xs bg-[#f4ebd9] text-[#8c4a32] px-2 py-0.5 rounded-full font-medium">오늘의 경주</span>
-            </div>
+    <header class="bg-white/85 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-2">
+            <!-- 1. 왼쪽: 깔끔하게 글자만 '오늘의 경주' -->
+            <a href="index.html" class="text-xl md:text-2xl font-bold font-batang text-[#8c4a32] shrink-0">
+                오늘의 경주
+            </a>
+
+            <!-- PC 중간 메뉴 -->
             <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-[#5c534e]">
-                <a href="#events" class="hover:text-[#8c4a32] transition">오늘의 행사</a>
-                <a href="#live" class="hover:text-[#8c4a32] transition">실시간 황리단길</a>
-                <a href="#hotspots" class="hover:text-[#8c4a32] transition">구역별 핫플</a>
                 <a href="#coupons" class="hover:text-[#8c4a32] transition">할인 쿠폰북</a>
+                <a href="#live-crowd" class="hover:text-[#8c4a32] transition">실시간 황리단길</a>
+                <a href="#events" class="hover:text-[#8c4a32] transition">오늘의 행사</a>
+                <a href="#hotspots" class="hover:text-[#8c4a32] transition">구역별 핫플</a>
             </nav>
-            <div class="text-xs text-[#8c4a32] font-semibold bg-[#faf3eb] px-3 py-1.5 rounded-lg border border-[#e6d5c3]">
-                todaygyeongju.com
+
+            <!-- 2. 오른쪽: 테두리 없이 글자만 방문자 수 표시 -->
+            <div class="flex items-center gap-2 text-[11px] md:text-xs text-[#6b5b4d] shrink-0 whitespace-nowrap">
+                <span>전체 방문 <strong id="total-visit-count" class="text-[#8c4a32] font-bold">-</strong>명</span>
+                <span class="text-[#d6c7b4]">·</span>
+                <span>오늘 방문 <strong id="today-visit-count" class="text-[#8c4a32] font-bold">-</strong>명</span>
             </div>
         </div>
     </header>
+
+    <main class="flex-grow">
+        <!-- 히어로 배너 -->
+        <section class="max-w-6xl mx-auto px-4 pt-4 md:pt-6">
+            <div class="relative h-[220px] md:h-[420px] rounded-2xl overflow-hidden shadow-md bg-[#2c2522]">
+                <video autoplay muted loop playsinline class="w-full h-full object-cover object-[50%_15%]">
+                    <source src="hero.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-x-0 bottom-0 p-4 md:p-8 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+                    <p class="text-[9px] md:text-xs font-semibold tracking-widest text-white/80 mb-0.5">
+                        TODAY GYEONGJU PLATFORM
+                    </p>
+                    <h1 class="text-[17px] sm:text-2xl md:text-4xl font-bold font-batang text-white whitespace-nowrap tracking-tight">
+                        오늘, 경주에서 가장 특별한 순간
+                    </h1>
+                    <p class="text-[11px] sm:text-sm text-white/90 mt-0.5 leading-snug break-keep">
+                        황리단길 실시간 상황부터 오늘 열리는 행사,<br class="sm:hidden" />
+                        검증된 로컬 혜택까지 한눈에 확인하세요.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 영상 바로 아래: 황리단길 대표 맛집, 할인 쿠폰북 -->
+        <section id="coupons" class="max-w-6xl mx-auto px-4 pt-4 pb-4 md:pt-6 md:pb-6">
+            <div class="bg-gradient-to-br from-[#fbf5ec] to-[#f3e5d2] border border-[#e3d0b9] rounded-2xl p-4 md:p-8 shadow-sm">
+                <div class="mb-4 md:mb-6">
+                    <span class="inline-block text-[10px] font-bold text-[#8c4a32] bg-white/90 px-2.5 py-0.5 rounded-full border border-[#e3d0b9] tracking-wider uppercase mb-1.5">
+                        ANALOG COUPON BOOK
+                    </span>
+                    <div class="flex items-end justify-between gap-2">
+                        <h2 class="text-lg md:text-2xl font-bold font-batang text-[#2c2522] leading-snug break-keep">
+                            황리단길 대표 맛집<span class="hidden md:inline">, </span><br class="md:hidden">
+                            할인 쿠폰북
+                        </h2>
+                        <a href="coupons.html" class="shrink-0 bg-[#8c4a32] hover:bg-[#733b27] text-white text-xs md:text-sm font-bold px-3 py-2 md:px-5 md:py-2.5 rounded-xl shadow-xs whitespace-nowrap transition">
+                            전체 보기 &rarr;
+                        </a>
+                    </div>
+                    <p class="text-[11px] sm:text-xs md:text-sm text-[#6b5b4d] mt-1 break-keep">
+                        경주 인기 맛집·카페·숙소 제휴 혜택을 한곳에 모았어요.
+                    </p>
+                </div>
 
     <!-- 메인 컨텐츠 영역 -->
     <main class="flex-grow">
@@ -146,6 +195,28 @@
                 </div>
             </div>
         </section>
+
+        <!-- 쿠폰북 아래: 4열 균등 빠른 메뉴 -->
+        <div class="max-w-6xl mx-auto px-4 mb-5">
+            <div class="grid grid-cols-4 gap-2">
+                <a href="chat.html" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-[#8c4a32] text-white shadow-xs">
+                    <span class="text-base leading-none">💬</span>
+                    <span class="text-[11px] md:text-xs font-bold whitespace-nowrap tracking-tight">실시간 채팅</span>
+                </a>
+                <a href="board.html" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
+                    <span class="text-base leading-none">📝</span>
+                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">자유게시판</span>
+                </a>
+                <a href="traffic.html" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
+                    <span class="text-base leading-none">🅿️</span>
+                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">주차·교통</span>
+                </a>
+                <a href="guides.html" class="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
+                    <span class="text-base leading-none">🗺️</span>
+                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">추천 코스</span>
+                </a>
+            </div>
+        </div>
 
         <!-- 실시간 황리단길 라이브 위젯 -->
         <section id="live" class="max-w-6xl mx-auto px-4 mb-10">
