@@ -26,7 +26,7 @@
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-    <!-- 상단 네비게이션 -->
+    <!-- 상단 네비게이션 (카카오 로그인 버튼 제거됨) -->
     <header class="bg-white/90 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-40">
         <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -34,10 +34,7 @@
                 <span class="text-xs bg-[#f4ebd9] text-[#8c4a32] px-2.5 py-0.5 rounded-full font-bold shrink-0">자유게시판</span>
                 <span id="adminBadge" class="hidden text-[11px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold shrink-0">관리자</span>
             </div>
-            <div class="flex items-center gap-2.5 text-xs md:text-sm font-semibold shrink-0">
-                <button type="button" id="headerAuthBtn" class="text-[11px] md:text-xs font-bold bg-[#fee500] text-[#3c1e1e] px-2.5 py-1.5 rounded-lg hover:brightness-95 transition">
-                    카카오 로그인
-                </button>
+            <div class="flex items-center gap-3 text-xs md:text-sm font-semibold shrink-0">
                 <a href="chat.html" class="hidden sm:inline text-emerald-700 hover:underline">실시간 채팅</a>
                 <a href="index.html" class="text-[#8c4a32] hover:underline">← 메인</a>
             </div>
@@ -222,17 +219,17 @@
             if (activePostId) {
                 sessionStorage.setItem('tg_board_return_post_id', String(activePostId));
             }
-           const { error } = await sb.auth.signInWithOAuth({
-    provider: 'kakao',
-    options: {
-        redirectTo: window.location.origin + window.location.pathname,
-        scopes: 'profile_nickname profile_image',
-        queryParams: {
-            scope: 'profile_nickname profile_image'
-        }
-    }
-});
-            
+            const { error } = await sb.auth.signInWithOAuth({
+                provider: 'kakao',
+                options: {
+                    redirectTo: window.location.origin + window.location.pathname,
+                    scopes: 'profile_nickname profile_image',
+                    queryParams: {
+                        scope: 'profile_nickname profile_image'
+                    }
+                }
+            });
+
             if (error) {
                 console.error(error);
                 alert('카카오 로그인 연결 중 오류가 발생했습니다. Supabase 카카오 설정을 확인해 주세요.');
@@ -247,30 +244,21 @@
         };
 
         function updateAuthUI() {
-            const headerBtn = document.getElementById('headerAuthBtn');
             const adminBadge = document.getElementById('adminBadge');
             const commentPrompt = document.getElementById('commentLoginPrompt');
             const commentForm = document.getElementById('commentForm');
             const commentAuthorLabel = document.getElementById('commentAuthorLabel');
 
-            if (isAdmin) {
-                adminBadge.classList.remove('hidden');
-            } else {
-                adminBadge.classList.add('hidden');
+            if (adminBadge) {
+                adminBadge.classList.toggle('hidden', !isAdmin);
             }
 
             if (currentUser) {
                 const name = getUserDisplayName(currentUser);
-                headerBtn.textContent = `${name}님`;
-                headerBtn.onclick = () => {
-                    if (confirm(`${name}님, 로그아웃 하시겠습니까?`)) logoutUser();
-                };
                 commentPrompt.classList.add('hidden');
                 commentForm.classList.remove('hidden');
                 commentAuthorLabel.textContent = name;
             } else {
-                headerBtn.textContent = '카카오 로그인';
-                headerBtn.onclick = loginWithKakao;
                 commentPrompt.classList.remove('hidden');
                 commentForm.classList.add('hidden');
             }
@@ -282,7 +270,7 @@
             updateAuthUI();
         });
 
-        // 이미지 자동 압축 함수 (최대 가로 1000px, JPEG 품질 0.8)
+        // 이미지 자동 압축 함수
         async function compressImage(file, maxWidth = 1000, quality = 0.8) {
             if (!file || !file.type.startsWith('image/')) return file;
             if (file.type === 'image/gif') return file;
@@ -532,7 +520,6 @@
             activePostId = postId;
 
             const isOwner = Boolean(currentUser && post.user_id && currentUser.id === post.user_id);
-            const canDelete = isAdmin || isOwner;
             const deleteLabel = isAdmin ? '🗑️ 관리자 권한으로 글 삭제' : (isOwner ? '🗑️ 내 글 삭제' : '🗑️ 글 삭제');
 
             const safeImg = post.image_url && /^https?:\/\//.test(post.image_url) ? esc(post.image_url) : '';
@@ -672,7 +659,6 @@
                 return;
             }
 
-            // 카카오 도입 이전 기존 비회원 글 삭제 호환
             const pw = prompt('기존 게시글 삭제 비밀번호를 입력하세요:');
             if (!pw) return;
 
@@ -703,7 +689,6 @@
                 return;
             }
 
-            // 본인 카카오 댓글인지 먼저 확인
             if (currentUser) {
                 const { data: deletedRows, error } = await sb
                     .from('board_comments')
@@ -718,7 +703,6 @@
                 }
             }
 
-            // 기존 비회원 댓글 삭제 호환
             const pw = prompt('기존 댓글 삭제 비밀번호를 입력하세요:');
             if (!pw) return;
 
@@ -742,7 +726,6 @@
             updateAuthUI();
             await loadPosts();
 
-            // 카카오 로그인 후 원래 보던 글이 있으면 다시 열기
             const returnPostId = sessionStorage.getItem('tg_board_return_post_id');
             if (returnPostId) {
                 sessionStorage.removeItem('tg_board_return_post_id');
