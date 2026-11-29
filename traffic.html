@@ -6,22 +6,16 @@
     <title>주차 · 교통 · 짐보관 가이드 - 오늘, 경주</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏯%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Pretendard', sans-serif;
-            background-color: #faf8f5;
-            color: #2c2522;
-        }
-        .font-batang {
-            font-family: 'Gowun Batang', serif;
-        }
+        body { font-family: 'Pretendard', sans-serif; background-color: #faf8f5; color: #2c2522; }
+        .font-batang { font-family: 'Gowun Batang', serif; }
     </style>
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-    <!-- 상단 네비게이션 -->
     <header class="bg-white/85 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-2">
@@ -32,7 +26,6 @@
         </div>
     </header>
 
-    <!-- 본문 -->
     <main class="max-w-4xl mx-auto px-4 py-8 md:py-10 flex-grow w-full">
         <div class="text-center mb-7">
             <span class="text-xs font-semibold text-[#8c4a32] tracking-wider uppercase">TRAVEL ESSENTIALS</span>
@@ -40,7 +33,6 @@
             <p class="text-xs md:text-sm text-gray-600">황리단길 공영·무료 주차장부터 짐 보관소, KTX 버스 노선까지 한 번에 길찾기 하세요.</p>
         </div>
 
-        <!-- 3개 카테고리 탭 -->
         <div id="guideTabs" class="flex flex-wrap justify-center gap-2 mb-7">
             <button type="button" data-tab="parking" class="tab-btn px-4 py-2.5 rounded-full text-sm font-bold transition bg-[#8c4a32] text-white shadow-sm">
                 🅿️ 황리단길 주차장
@@ -53,169 +45,59 @@
             </button>
         </div>
 
-        <!-- 1. 주차장 섹션 -->
-        <section id="sec-parking" class="tab-section space-y-4">
-            <div class="bg-[#f4ebd9]/60 border border-[#e6d5c3] rounded-2xl p-4 text-xs md:text-sm text-[#5c4d40]">
-                💡 <strong>주말 꿀팁:</strong> 황리단길 바로 앞 대릉원·황남 공영주차장은 오전 11시 전에 만차되는 경우가 많습니다. 무료이고 주차면이 넓은 <strong>쪽샘지구 임시주차장</strong>을 이용하시면 도보 5분 만에 편하게 이동할 수 있어요!
-            </div>
+        <div id="tipBanner" class="bg-[#f4ebd9]/60 border border-[#e6d5c3] rounded-2xl p-4 text-xs md:text-sm text-[#5c4d40] mb-5">
+            💡 <strong>주말 꿀팁:</strong> 황리단길 바로 앞 대릉원·황남 공영주차장은 오전 11시 전에 만차되는 경우가 많습니다. 무료이고 주차면이 넓은 <strong>쪽샘지구 임시주차장</strong>을 이용하시면 도보 5분 만에 편하게 이동할 수 있어요!
+        </div>
 
-            <div id="parkingList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 2. 짐 보관소 섹션 -->
-        <section id="sec-luggage" class="tab-section hidden space-y-4">
-            <div class="bg-[#f4ebd9]/60 border border-[#e6d5c3] rounded-2xl p-4 text-xs md:text-sm text-[#5c4d40]">
-                💡 <strong>뚜벅이 여행 꿀팁:</strong> 숙소 체크인 전이나 체크아웃 후에는 고속버스터미널 또는 황리단길 초입 민간 짐보관소를 이용하시면 캐리어 없이 가볍게 구경할 수 있습니다.
-            </div>
-
-            <div id="luggageList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 3. KTX · 시내버스 섹션 -->
-        <section id="sec-bus" class="tab-section hidden space-y-4">
-            <div class="bg-white border border-[#e8e2d8] rounded-2xl p-5 md:p-6 shadow-xs">
-                <span class="inline-block text-xs font-bold bg-[#8c4a32]/10 text-[#8c4a32] px-2.5 py-1 rounded-md mb-2">KTX 경주역 → 황리단길 · 시내</span>
-                <h3 class="text-lg font-bold font-batang mb-2">경주역(구 신경주역)에서 황리단길 가는 법</h3>
-                <ul class="text-sm text-gray-700 space-y-2 leading-relaxed">
-                    <li>• <strong>추천 버스 번호:</strong> <span class="font-bold text-[#8c4a32]">50번, 51번, 60번, 70번, 700번</span> (약 20~25분 소요)</li>
-                    <li>• <strong>하차 정류장:</strong> <strong>경주고속버스터미널</strong> 또는 <strong>대릉원 후문</strong> 정류장 하차 후 도보 3~7분</li>
-                    <li>• <strong>택시 이용 시:</strong> 경주역 → 황리단길 약 15~20분 소요 (요금 약 13,000~16,000원)</li>
-                </ul>
-                <div class="flex gap-2 mt-4">
-                    <a href="https://map.naver.com/p/search/%EA%B2%BD%EC%A3%BC%EC%97%AD" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs font-bold bg-[#03c75a]/10 hover:bg-[#03c75a]/20 text-[#029e47] border border-[#03c75a]/30 py-2.5 rounded-xl transition">N 경주역 위치 보기</a>
-                    <a href="https://map.kakao.com/?q=%EA%B2%BD%EC%A3%BC%EC%97%AD" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-xs font-bold bg-[#fee500]/30 hover:bg-[#fee500]/50 text-[#3c1e1e] border border-[#e5cd00]/50 py-2.5 rounded-xl transition">🗺️ 카카오맵 보기</a>
-                </div>
-            </div>
-
-            <div class="bg-white border border-[#e8e2d8] rounded-2xl p-5 md:p-6 shadow-xs">
-                <span class="inline-block text-xs font-bold bg-emerald-600/10 text-emerald-700 px-2.5 py-1 rounded-md mb-2">주요 관광지 순환 노선</span>
-                <h3 class="text-lg font-bold font-batang mb-2">황리단길 ↔ 동궁과 월지 · 보문단지 · 불국사</h3>
-                <ul class="text-sm text-gray-700 space-y-2 leading-relaxed">
-                    <li>• <strong>동궁과 월지 · 월정교 · 첨성대:</strong> 황리단길에서 <strong>도보 10~20분</strong> 산책 코스로 이동 가능</li>
-                    <li>• <strong>보문관광단지 · 경주월드 · 불국사:</strong> 시내 순환버스 <span class="font-bold text-emerald-700">10번, 11번</span> 탑승 (대릉원·월성동 정류장 출발)</li>
-                    <li>• <strong>교통카드 안내:</strong> 전국 호환 교통카드(티머니·캐시비·후불교통카드) 모두 사용 가능</li>
-                </ul>
-            </div>
-        </section>
+        <div id="trafficGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="col-span-full text-center py-10 text-sm text-gray-500">정보를 불러오는 중입니다...</div>
+        </div>
     </main>
 
-    <!-- 푸터 -->
     <footer class="bg-white border-t border-[#e8e2d8] py-8 text-center text-xs text-gray-500">
         <p class="font-batang text-sm text-[#8c4a32] font-bold mb-2">오늘, 경주 (TODAY GYEONGJU)</p>
         <p>© 2026 Today Gyeongju. All rights reserved.</p>
     </footer>
 
     <script>
-        const PARKING_DATA = [
-            {
-                badge: '무료 · 강추',
-                badgeClass: 'bg-emerald-100 text-emerald-800',
-                name: '쪽샘지구 임시주차장',
-                distance: '황리단길 도보 5~7분 · 첨성대 맞은편',
-                fee: '무료 개방 (24시간)',
-                desc: '주차 공간이 매우 넓고 무료라 주말·성수기에 가장 추천하는 주차장입니다.',
-                query: '쪽샘지구 임시주차장'
-            },
-            {
-                badge: '유료 · 최단거리',
-                badgeClass: 'bg-amber-100 text-amber-800',
-                name: '대릉원 공영주차장',
-                distance: '황리단길 메인 거리 도보 1~2분',
-                fee: '최초 30분 500원 / 이후 10분당 200원',
-                desc: '황리단길과 대릉원 입구 바로 옆에 있어 위치가 최고지만 주말엔 만차가 빠릅니다.',
-                query: '대릉원 공영주차장'
-            },
-            {
-                badge: '유료 · 남쪽 초입',
-                badgeClass: 'bg-amber-100 text-amber-800',
-                name: '황남공영주차장 (황남생활문화센터)',
-                distance: '황리단길 남쪽 입구 도보 2분',
-                fee: '최초 30분 500원 / 이후 10분당 200원',
-                desc: '황리단길 아래쪽 카페·맛집 골목으로 바로 진입하기 좋은 공영주차장입니다.',
-                query: '황남공영주차장'
-            },
-            {
-                badge: '주말 무료 개방',
-                badgeClass: 'bg-sky-100 text-sky-800',
-                name: '경주공업고등학교 임시주차장',
-                distance: '황리단길 도보 5분',
-                fee: '토·일·공휴일 무료 개방',
-                desc: '주말과 공휴일에 학교 운동장을 무료 개방해 황리단길 진입이 수월합니다.',
-                query: '경주공업고등학교'
-            },
-            {
-                badge: '유료 · 야경 코스',
-                badgeClass: 'bg-amber-100 text-amber-800',
-                name: '첨성대 공영주차장',
-                distance: '첨성대 도보 2분 · 황리단길 도보 8분',
-                fee: '최초 30분 500원 / 이후 10분당 200원',
-                desc: '첨성대, 교촌마을, 월정교를 함께 둘러보실 때 편리한 공영주차장입니다.',
-                query: '첨성대 공영주차장'
-            },
-            {
-                badge: '유료 · 야경 코스',
-                badgeClass: 'bg-amber-100 text-amber-800',
-                name: '동궁과 월지 공영주차장',
-                distance: '동궁과 월지 입구 바로 앞',
-                fee: '소형차 기준 1회 2,000원 내외 (공영 요금)',
-                desc: '저녁 야경 관람 시 가장 가깝고 편리한 전용 공영주차장입니다.',
-                query: '동궁과 월지 주차장'
-            }
-        ];
+        const SUPABASE_URL = 'https://cgwqpgmfyryegykvggyp.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_7nrf_n8X346CPb-5LWZycA_P3aVc--Q';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const LUGGAGE_DATA = [
-            {
-                badge: '무인 사물함',
-                badgeClass: 'bg-[#f4ebd9] text-[#8c4a32]',
-                name: '경주역(KTX) 물품보관함',
-                distance: '경주역 역사 내 위치',
-                fee: '소형·중형·대형 크기별 시간제 요금',
-                desc: 'KTX 도착 직후 짐을 맡기고 시내버스로 가볍게 이동하기 좋습니다.',
-                query: '경주역'
-            },
-            {
-                badge: '무인 사물함',
-                badgeClass: 'bg-[#f4ebd9] text-[#8c4a32]',
-                name: '경주고속버스터미널 물품보관함',
-                distance: '대합실 내 · 황리단길 도보 12분',
-                fee: '크기별 기본 2~4시간 기준 유료',
-                desc: '터미널 이용객 및 시내버스 하차 후 짐을 보관하기 편리합니다.',
-                query: '경주고속버스터미널'
-            },
-            {
-                badge: '유인 · 대형 캐리어',
-                badgeClass: 'bg-emerald-100 text-emerald-800',
-                name: '황리단길 짐보관소 (황남동·사정동 일대)',
-                distance: '황리단길 메인 거리 초입',
-                fee: '가방·캐리어 크기별 시간/일일 보관',
-                desc: '무인함에 안 들어가는 특대형 캐리어나 유모차도 안전하게 맡길 수 있습니다.',
-                query: '황리단길 짐보관'
-            },
-            {
-                badge: '무료 팁',
-                badgeClass: 'bg-sky-100 text-sky-800',
-                name: '숙소 체크인 전·후 무료 짐 보관',
-                distance: '예약한 경주 한옥스테이 · 호텔',
-                fee: '투숙객 무료 (숙소별 사전 문의)',
-                desc: '황리단길 인근 대부분의 한옥스테이와 호텔은 입실 전·퇴실 후 짐 보관을 지원합니다.',
-                query: '황리단길 한옥스테이'
-            }
-        ];
+        const esc = (s = '') =>
+            String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        function renderCards(list, targetId) {
-            const box = document.getElementById(targetId);
-            box.innerHTML = list.map(item => {
-                const encoded = encodeURIComponent(item.query);
+        const TAB_TIPS = {
+            parking: '💡 <strong>주말 꿀팁:</strong> 황리단길 바로 앞 대릉원·황남 공영주차장은 오전 11시 전에 만차되는 경우가 많습니다. 무료이고 주차면이 넓은 <strong>쪽샘지구 임시주차장</strong>을 이용하시면 도보 5분 만에 편하게 이동할 수 있어요!',
+            luggage: '💡 <strong>뚜벅이 여행 꿀팁:</strong> 숙소 체크인 전이나 체크아웃 후에는 고속버스터미널 또는 황리단길 초입 민간 짐보관소를 이용하시면 캐리어 없이 가볍게 구경할 수 있습니다.',
+            bus: '💡 <strong>교통카드 안내:</strong> 경주시 모든 시내버스는 전국 호환 교통카드(티머니·캐시비·후불교통카드)를 그대로 사용할 수 있습니다.'
+        };
+
+        let allItems = [];
+        let currentTab = 'parking';
+
+        function renderItems() {
+            document.getElementById('tipBanner').innerHTML = TAB_TIPS[currentTab] || '';
+            const grid = document.getElementById('trafficGrid');
+            const filtered = allItems.filter(item => item.category === currentTab);
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="col-span-full bg-white border border-dashed border-[#e6d5c3] rounded-2xl p-10 text-center text-sm text-gray-500">등록된 안내 정보가 아직 없습니다.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const encoded = encodeURIComponent(item.map_query || item.name);
                 return `
                     <article class="bg-white border border-[#e8e2d8] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-xs font-bold px-2.5 py-1 rounded-md ${item.badgeClass}">${item.badge}</span>
-                                <span class="text-xs font-semibold text-[#8c4a32]">${item.fee}</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-[#f4ebd9] text-[#8c4a32]">${esc(item.badge || '안내')}</span>
+                                <span class="text-xs font-semibold text-[#8c4a32]">${esc(item.fee || '')}</span>
                             </div>
-                            <h3 class="text-lg font-bold font-batang text-[#2c2522] mb-1">${item.name}</h3>
-                            <p class="text-xs text-gray-500 mb-2.5">📍 ${item.distance}</p>
-                            <p class="text-xs md:text-sm text-gray-600 leading-relaxed mb-4">${item.desc}</p>
+                            <h3 class="text-lg font-bold font-batang text-[#2c2522] mb-1">${esc(item.name)}</h3>
+                            ${item.distance ? `<p class="text-xs text-gray-500 mb-2.5">📍 ${esc(item.distance)}</p>` : ''}
+                            ${item.description ? `<p class="text-xs md:text-sm text-gray-600 leading-relaxed mb-4 whitespace-pre-line">${esc(item.description)}</p>` : ''}
                         </div>
                         <div class="flex gap-2 pt-3 border-t border-[#f4ebd9]">
                             <a href="https://map.naver.com/p/search/${encoded}" target="_blank" rel="noopener noreferrer"
@@ -235,22 +117,30 @@
         document.getElementById('guideTabs').addEventListener('click', (e) => {
             const btn = e.target.closest('.tab-btn');
             if (!btn) return;
-            const tab = btn.dataset.tab;
-
+            currentTab = btn.dataset.tab;
             document.querySelectorAll('.tab-btn').forEach(b => {
-                const active = b.dataset.tab === tab;
+                const active = b.dataset.tab === currentTab;
                 b.className = active
                     ? 'tab-btn px-4 py-2.5 rounded-full text-sm font-bold transition bg-[#8c4a32] text-white shadow-sm'
                     : 'tab-btn px-4 py-2.5 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]';
             });
-
-            document.querySelectorAll('.tab-section').forEach(sec => {
-                sec.classList.toggle('hidden', sec.id !== `sec-${tab}`);
-            });
+            renderItems();
         });
 
-        renderCards(PARKING_DATA, 'parkingList');
-        renderCards(LUGGAGE_DATA, 'luggageList');
+        async function loadTraffic() {
+            const { data, error } = await sb
+                .from('traffic_guides')
+                .select('*')
+                .order('sort_order', { ascending: true })
+                .order('id', { ascending: true });
+
+            if (!error && data) {
+                allItems = data;
+            }
+            renderItems();
+        }
+
+        loadTraffic();
     </script>
 </body>
 </html>
