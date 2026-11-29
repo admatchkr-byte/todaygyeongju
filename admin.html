@@ -50,6 +50,19 @@
     .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
     .tab-btn { margin-top: 0; background: #eee6dc; color: var(--text); padding: 9px 14px; font-size: 13px; }
     .tab-btn.active { background: var(--accent); color: #fff; }
+
+    /* 서브 카테고리 필터 바 */
+    .filter-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .filter-btn {
+      margin-top: 0; background: #faf6f0; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 13px; font-size: 12px; font-weight: 600; border-radius: 99px;
+    }
+    .filter-btn:hover { background: #f3e8dc; color: var(--accent); }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
     .item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 0; border-bottom: 1px solid var(--border); gap: 12px;
@@ -276,7 +289,7 @@
         </div>
       </div>
 
-      <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 (traffic_guides 테이블 연동) ==================== -->
+      <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 ==================== -->
       <div id="guides-tab" class="tab-panel hidden">
         <div class="card" id="guide-form-card">
           <h2 id="gd-form-title">주차장 · 짐보관소 · 시내버스 등록</h2>
@@ -335,6 +348,7 @@
 
         <div class="card">
           <h2>등록된 주차장 · 짐보관 · 버스 목록</h2>
+          <div id="guides-filter-bar" class="filter-bar"></div>
           <div id="guides-list">불러오는 중...</div>
         </div>
       </div>
@@ -343,6 +357,7 @@
       <div id="board-tab" class="tab-panel hidden">
         <div class="card">
           <h2>자유게시판 게시글 관리</h2>
+          <div id="board-filter-bar" class="filter-bar"></div>
           <div id="posts-admin-list">불러오는 중...</div>
         </div>
       </div>
@@ -383,7 +398,11 @@
     let storePhotoItems = [];
 
     let guidesCache = [];
+    let currentGuideFilter = 'all';
     let editingGuideId = null;
+
+    let postsCache = [];
+    let currentBoardFilter = 'all';
 
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -500,7 +519,7 @@
     function resetGuideForm() {
       editingGuideId = null;
       document.getElementById('guide-form').reset();
-      document.getElementById('gd-category').value = 'parking';
+      document.getElementById('gd-category').value = currentGuideFilter !== 'all' ? currentGuideFilter : 'parking';
       document.getElementById('gd-sort').value = '10';
       document.getElementById('gd-form-title').textContent = '주차장 · 짐보관소 · 시내버스 등록';
       document.getElementById('gd-submit-btn').textContent = '안내 등록하기';
@@ -830,23 +849,41 @@
       }
     };
 
-    // ==================== 3. 주차장 · 짐보관 · 버스 관리 (traffic_guides 테이블) ====================
-    async function loadGuides() {
-      const { data, error } = await sb
-        .from('traffic_guides')
-        .select('*')
-        .order('sort_order', { ascending: true })
-        .order('id', { ascending: true });
-
+    // ==================== 3. 주차장 · 짐보관 · 버스 관리 (카테고리 필터 포함) ====================
+    function renderGuidesFiltered() {
+      const bar = document.getElementById('guides-filter-bar');
       const list = document.getElementById('guides-list');
-      if (error) return (list.textContent = '불러오기 실패: ' + error.message);
-      if (!data || !data.length) {
-        guidesCache = [];
-        return (list.textContent = '등록된 주차장 · 짐보관 · 버스 정보가 없습니다.');
+
+      const counts = {
+        all: guidesCache.length,
+        parking: guidesCache.filter(g => g.category === 'parking').length,
+        luggage: guidesCache.filter(g => g.category === 'luggage').length,
+        bus: guidesCache.filter(g => g.category === 'bus').length
+      };
+
+      const filterDefs = [
+        { key: 'all', label: `전체 (${counts.all})` },
+        { key: 'parking', label: `🅿️ 주차장 (${counts.parking})` },
+        { key: 'luggage', label: `🧳 짐 보관소 (${counts.luggage})` },
+        { key: 'bus', label: `🚌 KTX·시내버스 (${counts.bus})` }
+      ];
+
+      bar.innerHTML = filterDefs.map(f => `
+        <button type="button" class="filter-btn ${currentGuideFilter === f.key ? 'active' : ''}" onclick="setGuideFilter('${f.key}')">
+          ${f.label}
+        </button>
+      `).join('');
+
+      const filtered = currentGuideFilter === 'all'
+        ? guidesCache
+        : guidesCache.filter(g => g.category === currentGuideFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = '<div style="padding:16px 0;font-size:13px;color:#7a6c5d;">해당 카테고리에 등록된 항목이 없습니다.</div>';
+        return;
       }
 
-      guidesCache = data;
-      list.innerHTML = data.map(gd => `
+      list.innerHTML = filtered.map(gd => `
         <div class="item">
           <div class="item-info">
             <div>
@@ -864,6 +901,27 @@
           </div>
         </div>
       `).join('');
+    }
+
+    window.setGuideFilter = (cat) => {
+      currentGuideFilter = cat;
+      if (cat !== 'all' && !editingGuideId) {
+        document.getElementById('gd-category').value = cat;
+      }
+      renderGuidesFiltered();
+    };
+
+    async function loadGuides() {
+      const { data, error } = await sb
+        .from('traffic_guides')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true });
+
+      const list = document.getElementById('guides-list');
+      if (error) return (list.textContent = '불러오기 실패: ' + error.message);
+      guidesCache = data || [];
+      renderGuidesFiltered();
     }
 
     window.editGuide = (id) => {
@@ -931,32 +989,70 @@
       }
     };
 
-    // ==================== 4. 자유게시판 관리 ====================
+    // ==================== 4. 자유게시판 관리 (카테고리 필터 포함) ====================
+    function renderBoardFiltered() {
+      const bar = document.getElementById('board-filter-bar');
+      const postList = document.getElementById('posts-admin-list');
+
+      // 기본 카테고리 + 실제 게시글에 존재하는 카테고리 추출
+      const defaultCats = ['자유', '질문/정보', '맛집추천', '동행구함'];
+      const existingCats = [...new Set(postsCache.map(p => p.category).filter(Boolean))];
+      const allCats = [...new Set([...defaultCats, ...existingCats])];
+
+      const buttonsHtml = [
+        `<button type="button" class="filter-btn ${currentBoardFilter === 'all' ? 'active' : ''}" onclick="setBoardFilter('all')">전체 (${postsCache.length})</button>`,
+        ...allCats.map(cat => {
+          const cnt = postsCache.filter(p => p.category === cat).length;
+          return `<button type="button" class="filter-btn ${currentBoardFilter === cat ? 'active' : ''}" onclick="setBoardFilter('${escapeHtml(cat)}')">${escapeHtml(cat)} (${cnt})</button>`;
+        })
+      ];
+      bar.innerHTML = buttonsHtml.join('');
+
+      const filtered = currentBoardFilter === 'all'
+        ? postsCache
+        : postsCache.filter(p => p.category === currentBoardFilter);
+
+      if (!filtered.length) {
+        postList.innerHTML = '<div style="padding:16px 0;font-size:13px;color:#7a6c5d;">해당 카테고리에 등록된 게시글이 없습니다.</div>';
+        return;
+      }
+
+      postList.innerHTML = filtered.map(p => `
+        <div class="item">
+          <div class="item-info">
+            <div>
+              <span class="badge">${escapeHtml(p.category)}</span>
+              <strong>${escapeHtml(p.title)}</strong>
+              <span style="font-size:12px;color:#7a6c5d;">· ${escapeHtml(p.nickname)}</span>
+            </div>
+            <div style="font-size:12px;color:#7a6c5d;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.content)}</div>
+          </div>
+          <div class="actions">
+            <button class="danger" onclick="adminDeletePost(${p.id})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.setBoardFilter = (cat) => {
+      currentBoardFilter = cat;
+      renderBoardFiltered();
+    };
+
     async function loadBoardAdmin() {
       const postList = document.getElementById('posts-admin-list');
       const { data: posts, error: postErr } = await sb
         .from('board_posts')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(30);
+        .limit(100);
 
       if (postErr) {
         postList.textContent = '게시글 불러오기 실패: ' + postErr.message;
-      } else if (!posts || !posts.length) {
-        postList.textContent = '등록된 게시글이 없습니다.';
-      } else {
-        postList.innerHTML = posts.map(p => `
-          <div class="item">
-            <div class="item-info">
-              <div><span class="badge">${escapeHtml(p.category)}</span><strong>${escapeHtml(p.title)}</strong> <span style="font-size:12px;color:#7a6c5d;">· ${escapeHtml(p.nickname)}</span></div>
-              <div style="font-size:12px;color:#7a6c5d;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.content)}</div>
-            </div>
-            <div class="actions">
-              <button class="danger" onclick="adminDeletePost(${p.id})">삭제</button>
-            </div>
-          </div>
-        `).join('');
+        return;
       }
+      postsCache = posts || [];
+      renderBoardFiltered();
     }
 
     window.adminDeletePost = async (id) => {
@@ -973,7 +1069,7 @@
         .from('coupon_reviews')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(30);
+        .limit(50);
 
       if (rvErr) {
         rvList.textContent = '후기 불러오기 실패: ' + rvErr.message;
@@ -1016,7 +1112,7 @@
         .from('chat_messages')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(40);
+        .limit(50);
 
       if (chatErr) {
         chatList.textContent = '채팅 불러오기 실패: ' + chatErr.message;
