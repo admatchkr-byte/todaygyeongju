@@ -508,6 +508,9 @@
       storePhotoItems = [];
       renderStorePhotoPreview();
 
+      document.getElementById('cp-clear-image').checked = false;
+document.getElementById('cp-clear-img-wrap').classList.add('hidden');
+
       document.getElementById('coupon-form').reset();
       document.getElementById('cp-area').value = '황리단길';
       document.getElementById('cp-category').value = '맛집';
@@ -613,6 +616,8 @@
             </div>
             <div class="actions">
               <button class="edit" onclick="editCoupon(${cp.id})">수정</button>
+              document.getElementById('cp-clear-image').checked = false;
+document.getElementById('cp-clear-img-wrap').classList.toggle('hidden', !editingImageUrl);
               <button class="danger" onclick="deleteCoupon(${cp.id})">삭제</button>
             </div>
           </div>
@@ -682,7 +687,10 @@
         }
       }
 
-      let imageUrl = editingCouponId ? editingImageUrl : '';
+     let imageUrl = editingCouponId ? editingImageUrl : '';
+if (document.getElementById('cp-clear-image').checked) {
+  imageUrl = '';
+}
       const file = document.getElementById('cp-image').files[0];
       if (file) {
         const ext = file.name.split('.').pop();
