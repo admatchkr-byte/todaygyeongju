@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
     .header h1 { margin: 0; font-size: 22px; color: var(--accent); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 22px; }
@@ -43,8 +43,8 @@
     button.edit { background: #6b5b4d; padding: 6px 12px; font-size: 12px; margin-top: 0; }
     button.danger { background: #c94a4a; padding: 6px 12px; font-size: 12px; margin-top: 0; }
     .actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn { margin-top: 0; background: #eee6dc; color: var(--text); padding: 10px 15px; font-size: 13px; }
+    .tabs { display: flex; gap: 7px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { margin-top: 0; background: #eee6dc; color: var(--text); padding: 9px 14px; font-size: 13px; }
     .tab-btn.active { background: var(--accent); color: #fff; }
     .item {
       display: flex; justify-content: space-between; align-items: center;
@@ -98,7 +98,9 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="events-tab">🎉 행사 관리</button>
         <button class="tab-btn" data-tab="coupons-tab">🎟️ 쿠폰 관리</button>
-        <button class="tab-btn" data-tab="traffic-tab">🅿️ 주차·교통·짐보관</button>
+        <button class="tab-btn" data-tab="parking-tab">🅿️ 주차장 관리</button>
+        <button class="tab-btn" data-tab="luggage-tab">🧳 짐 보관소 관리</button>
+        <button class="tab-btn" data-tab="bus-tab">🚌 KTX·버스 관리</button>
         <button class="tab-btn" data-tab="courses-tab">🗺️ 추천 코스</button>
         <button class="tab-btn" data-tab="community-tab">💬 채팅·게시판</button>
       </div>
@@ -207,66 +209,153 @@
         </div>
       </div>
 
-      <!-- 3. 주차 · 교통 · 짐보관 관리 탭 -->
-      <div id="traffic-tab" class="hidden">
-        <div class="card" id="traffic-form-card">
-          <h2 id="tr-form-title">새 주차 · 교통 · 짐보관 장소 등록</h2>
-          <form id="traffic-form">
+      <!-- 3-1. 🅿️ 주차장 관리 탭 -->
+      <div id="parking-tab" class="hidden">
+        <div class="card" id="parking-form-card">
+          <h2 id="pk-form-title">새 주차장 등록</h2>
+          <form id="parking-form">
             <div class="row">
               <div>
-                <label>분류 카테고리 *</label>
-                <select id="tr-category">
-                  <option value="parking">🅿️ 황리단길 주차장</option>
-                  <option value="luggage">🧳 짐 보관소</option>
-                  <option value="bus">🚌 KTX · 시내버스</option>
-                </select>
+                <label>주차장 이름 *</label>
+                <input type="text" id="pk-name" required placeholder="예: 쪽샘지구 임시주차장" />
               </div>
               <div>
                 <label>상단 배지 문구</label>
-                <input type="text" id="tr-badge" placeholder="예: 무료 · 강추 / 유료 · 최단거리 / 무인 사물함" />
+                <input type="text" id="pk-badge" placeholder="예: 무료 · 강추 / 유료 · 최단거리 / 주말 무료" />
               </div>
             </div>
             <div class="row">
               <div>
-                <label>장소 / 노선 제목 *</label>
-                <input type="text" id="tr-name" required placeholder="예: 쪽샘지구 임시주차장" />
+                <label>주차 요금 안내</label>
+                <input type="text" id="pk-fee" placeholder="예: 무료 개방 (24시간) 또는 최초 30분 500원" />
               </div>
               <div>
-                <label>요금 / 버스 번호 안내</label>
-                <input type="text" id="tr-fee" placeholder="예: 무료 개방 (24시간) 또는 50, 51, 70번" />
+                <label>위치 / 도보 거리</label>
+                <input type="text" id="pk-distance" placeholder="예: 황리단길 도보 5~7분 · 첨성대 맞은편" />
               </div>
             </div>
             <div class="row">
-              <div>
-                <label>위치 / 거리 안내</label>
-                <input type="text" id="tr-distance" placeholder="예: 황리단길 도보 5~7분 · 첨성대 맞은편" />
-              </div>
               <div>
                 <label>지도 검색어 (네이버·카카오맵 연결용)</label>
-                <input type="text" id="tr-map-query" placeholder="예: 쪽샘지구 임시주차장 (비우면 제목으로 검색)" />
+                <input type="text" id="pk-map-query" placeholder="비워두면 주차장 이름으로 자동 검색" />
+              </div>
+              <div>
+                <label>정렬 순서 (숫자가 작을수록 위에 노출)</label>
+                <input type="number" id="pk-sort" value="1" />
+              </div>
+            </div>
+            <label>주차장 특징 / 이용 팁</label>
+            <textarea id="pk-desc" placeholder="예: 주차 공간이 매우 넓고 무료라 주말·성수기에 가장 추천합니다."></textarea>
+            <div class="btn-row">
+              <button type="submit" id="pk-submit-btn">주차장 등록하기</button>
+              <button type="button" id="pk-cancel-btn" class="secondary hidden">수정 취소</button>
+            </div>
+            <div id="pk-msg" class="msg"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>등록된 주차장 목록</h2>
+          <div id="parking-list">불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- 3-2. 🧳 짐 보관소 관리 탭 -->
+      <div id="luggage-tab" class="hidden">
+        <div class="card" id="luggage-form-card">
+          <h2 id="lg-form-title">새 짐 보관소 등록</h2>
+          <form id="luggage-form">
+            <div class="row">
+              <div>
+                <label>짐 보관소 이름 *</label>
+                <input type="text" id="lg-name" required placeholder="예: 경주역(KTX) 물품보관함" />
+              </div>
+              <div>
+                <label>상단 배지 문구</label>
+                <input type="text" id="lg-badge" placeholder="예: 무인 사물함 / 유인 · 대형 캐리어 / 무료 팁" />
               </div>
             </div>
             <div class="row">
               <div>
-                <label>정렬 순서 (숫자가 작을수록 위에 노출)</label>
-                <input type="number" id="tr-sort" value="1" />
+                <label>보관 요금 안내</label>
+                <input type="text" id="lg-fee" placeholder="예: 소형·중형·대형 크기별 시간제 요금" />
               </div>
-              <div></div>
+              <div>
+                <label>위치 안내</label>
+                <input type="text" id="lg-distance" placeholder="예: 대합실 내 · 황리단길 도보 12분" />
+              </div>
             </div>
-            <label>상세 설명 / 이용 꿀팁</label>
-            <textarea id="tr-desc" placeholder="예: 주차 공간이 매우 넓고 무료라 주말·성수기에 가장 추천합니다."></textarea>
-
+            <div class="row">
+              <div>
+                <label>지도 검색어 (네이버·카카오맵 연결용)</label>
+                <input type="text" id="lg-map-query" placeholder="비워두면 보관소 이름으로 자동 검색" />
+              </div>
+              <div>
+                <label>정렬 순서 (숫자가 작을수록 위에 노출)</label>
+                <input type="number" id="lg-sort" value="1" />
+              </div>
+            </div>
+            <label>보관소 안내 / 이용 팁</label>
+            <textarea id="lg-desc" placeholder="예: KTX 도착 직후 짐을 맡기고 시내버스로 가볍게 이동하기 좋습니다."></textarea>
             <div class="btn-row">
-              <button type="submit" id="tr-submit-btn">장소 등록하기</button>
-              <button type="button" id="tr-cancel-btn" class="secondary hidden">수정 취소</button>
+              <button type="submit" id="lg-submit-btn">짐 보관소 등록하기</button>
+              <button type="button" id="lg-cancel-btn" class="secondary hidden">수정 취소</button>
             </div>
-            <div id="tr-msg" class="msg"></div>
+            <div id="lg-msg" class="msg"></div>
           </form>
         </div>
-
         <div class="card">
-          <h2>등록된 주차 · 교통 · 짐보관 목록</h2>
-          <div id="traffic-list">불러오는 중...</div>
+          <h2>등록된 짐 보관소 목록</h2>
+          <div id="luggage-list">불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- 3-3. 🚌 KTX · 버스 관리 탭 -->
+      <div id="bus-tab" class="hidden">
+        <div class="card" id="bus-form-card">
+          <h2 id="bs-form-title">새 교통 · 버스 노선 등록</h2>
+          <form id="bus-form">
+            <div class="row">
+              <div>
+                <label>노선 / 교통 제목 *</label>
+                <input type="text" id="bs-name" required placeholder="예: 경주역(구 신경주역)에서 황리단길 가는 법" />
+              </div>
+              <div>
+                <label>상단 배지 문구</label>
+                <input type="text" id="bs-badge" placeholder="예: KTX 경주역 → 시내 / 주요 관광지 순환" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>버스 번호 / 요금 요약</label>
+                <input type="text" id="bs-fee" placeholder="예: 시내버스 50, 51, 60, 70, 700번" />
+              </div>
+              <div>
+                <label>소요 시간 / 하차 정류장</label>
+                <input type="text" id="bs-distance" placeholder="예: 약 20~25분 소요 (경주고속버스터미널·대릉원 하차)" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>지도 검색어 (출발지·정류장 연결용)</label>
+                <input type="text" id="bs-map-query" placeholder="예: 경주역 또는 대릉원" />
+              </div>
+              <div>
+                <label>정렬 순서 (숫자가 작을수록 위에 노출)</label>
+                <input type="number" id="bs-sort" value="1" />
+              </div>
+            </div>
+            <label>상세 이동 팁 / 택시 안내</label>
+            <textarea id="bs-desc" placeholder="예: 택시 이용 시 약 15~20분 소요되며 요금은 13,000~16,000원 내외입니다."></textarea>
+            <div class="btn-row">
+              <button type="submit" id="bs-submit-btn">교통 정보 등록하기</button>
+              <button type="button" id="bs-cancel-btn" class="secondary hidden">수정 취소</button>
+            </div>
+            <div id="bs-msg" class="msg"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>등록된 KTX · 버스 목록</h2>
+          <div id="bus-list">불러오는 중...</div>
         </div>
       </div>
 
@@ -356,10 +445,10 @@
     let couponsCache = [];
     let editingCouponId = null;
     let editingImageUrl = '';
-    let storeImageItems = []; // { type: 'url'|'file', url: string, file?: File }
+    let storeImageItems = [];
 
     let trafficCache = [];
-    let editingTrafficId = null;
+    const editingTrafficIds = { parking: null, luggage: null, bus: null };
 
     let coursesCache = [];
     let editingCourseId = null;
@@ -370,12 +459,13 @@
     const getTodayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     // 상단 탭 전환
+    const ALL_TABS = ['events-tab', 'coupons-tab', 'parking-tab', 'luggage-tab', 'bus-tab', 'courses-tab', 'community-tab'];
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const target = btn.dataset.tab;
-        ['events-tab', 'coupons-tab', 'traffic-tab', 'courses-tab', 'community-tab'].forEach(id => {
+        ALL_TABS.forEach(id => {
           document.getElementById(id).classList.toggle('hidden', id !== target);
         });
       });
@@ -681,18 +771,46 @@
       loadCoupons();
     };
 
-    /* ================= 3. 주차 · 교통 · 짐보관 관리 ================= */
-    const TRAFFIC_CAT_LABEL = { parking: '🅿️ 주차장', luggage: '🧳 짐보관', bus: '🚌 KTX·버스' };
+    /* ================= 3. 주차장 · 짐 보관소 · KTX·버스 개별 관리 ================= */
+    const TRAFFIC_CONFIG = {
+      parking: {
+        prefix: 'pk',
+        listId: 'parking-list',
+        formId: 'parking-form',
+        cardId: 'parking-form-card',
+        newTitle: '새 주차장 등록',
+        newBtn: '주차장 등록하기',
+        emptyText: '등록된 주차장이 없습니다.'
+      },
+      luggage: {
+        prefix: 'lg',
+        listId: 'luggage-list',
+        formId: 'luggage-form',
+        cardId: 'luggage-form-card',
+        newTitle: '새 짐 보관소 등록',
+        newBtn: '짐 보관소 등록하기',
+        emptyText: '등록된 짐 보관소가 없습니다.'
+      },
+      bus: {
+        prefix: 'bs',
+        listId: 'bus-list',
+        formId: 'bus-form',
+        cardId: 'bus-form-card',
+        newTitle: '새 교통 · 버스 노선 등록',
+        newBtn: '교통 정보 등록하기',
+        emptyText: '등록된 교통 정보가 없습니다.'
+      }
+    };
 
-    function resetTrafficForm() {
-      editingTrafficId = null;
-      document.getElementById('traffic-form').reset();
-      document.getElementById('tr-sort').value = '1';
-      document.getElementById('tr-form-title').textContent = '새 주차 · 교통 · 짐보관 장소 등록';
-      document.getElementById('tr-submit-btn').textContent = '장소 등록하기';
-      document.getElementById('tr-cancel-btn').classList.add('hidden');
+    function resetTrafficCategoryForm(cat) {
+      const cfg = TRAFFIC_CONFIG[cat];
+      editingTrafficIds[cat] = null;
+      document.getElementById(cfg.formId).reset();
+      document.getElementById(`${cfg.prefix}-sort`).value = '1';
+      document.getElementById(`${cfg.prefix}-form-title`).textContent = cfg.newTitle;
+      document.getElementById(`${cfg.prefix}-submit-btn`).textContent = cfg.newBtn;
+      document.getElementById(`${cfg.prefix}-cancel-btn`).classList.add('hidden');
     }
-    document.getElementById('tr-cancel-btn').addEventListener('click', resetTrafficForm);
 
     async function loadTrafficGuides() {
       const { data, error } = await sb
@@ -700,70 +818,95 @@
         .select('*')
         .order('sort_order', { ascending: true })
         .order('id', { ascending: true });
-      const list = document.getElementById('traffic-list');
-      if (error) return (list.textContent = '불러오기 실패 (1단계 SQL 실행 확인): ' + error.message);
-      if (!data.length) return (list.textContent = '등록된 항목이 없습니다.');
-      trafficCache = data;
-      list.innerHTML = data.map(item => `
-        <div class="item">
-          <div class="item-info">
-            <div>
-              <span class="badge">${TRAFFIC_CAT_LABEL[item.category] || item.category}</span>
-              ${item.badge ? `<span class="badge" style="background:#e6f4ea;color:#137333;">${escapeHtml(item.badge)}</span>` : ''}
-              <strong>${escapeHtml(item.name)}</strong>
+
+      if (error) {
+        Object.values(TRAFFIC_CONFIG).forEach(cfg => {
+          document.getElementById(cfg.listId).textContent = '불러오기 실패: ' + error.message;
+        });
+        return;
+      }
+
+      trafficCache = data || [];
+
+      Object.entries(TRAFFIC_CONFIG).forEach(([cat, cfg]) => {
+        const listEl = document.getElementById(cfg.listId);
+        const items = trafficCache.filter(x => x.category === cat);
+        if (!items.length) {
+          listEl.textContent = cfg.emptyText;
+          return;
+        }
+        listEl.innerHTML = items.map(item => `
+          <div class="item">
+            <div class="item-info">
+              <div>
+                ${item.badge ? `<span class="badge">${escapeHtml(item.badge)}</span>` : ''}
+                <strong>${escapeHtml(item.name)}</strong>
+              </div>
+              <div style="font-size:13px;color:#7a6c5d;margin-top:4px;">
+                ${escapeHtml(item.fee || '')} ${item.distance ? '· ' + escapeHtml(item.distance) : ''}
+              </div>
             </div>
-            <div style="font-size:13px;color:#7a6c5d;margin-top:4px;">
-              ${escapeHtml(item.fee || '')} ${item.distance ? '· ' + escapeHtml(item.distance) : ''}
+            <div class="actions">
+              <button class="edit" onclick="editTrafficByCat('${cat}', ${item.id})">수정</button>
+              <button class="danger" onclick="deleteTraffic(${item.id})">삭제</button>
             </div>
           </div>
-          <div class="actions">
-            <button class="edit" onclick="editTraffic(${item.id})">수정</button>
-            <button class="danger" onclick="deleteTraffic(${item.id})">삭제</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      });
     }
 
-    window.editTraffic = (id) => {
+    window.editTrafficByCat = (cat, id) => {
       const item = trafficCache.find(x => x.id === id);
-      if (!item) return;
-      editingTrafficId = item.id;
-      document.getElementById('tr-category').value = item.category || 'parking';
-      document.getElementById('tr-badge').value = item.badge || '';
-      document.getElementById('tr-name').value = item.name || '';
-      document.getElementById('tr-fee').value = item.fee || '';
-      document.getElementById('tr-distance').value = item.distance || '';
-      document.getElementById('tr-map-query').value = item.map_query || '';
-      document.getElementById('tr-sort').value = item.sort_order ?? 1;
-      document.getElementById('tr-desc').value = item.description || '';
-      document.getElementById('tr-form-title').textContent = `장소 수정 (${item.name})`;
-      document.getElementById('tr-submit-btn').textContent = '수정 저장하기';
-      document.getElementById('tr-cancel-btn').classList.remove('hidden');
-      document.getElementById('traffic-form-card').scrollIntoView({ behavior: 'smooth' });
+      const cfg = TRAFFIC_CONFIG[cat];
+      if (!item || !cfg) return;
+
+      editingTrafficIds[cat] = item.id;
+      document.getElementById(`${cfg.prefix}-name`).value = item.name || '';
+      document.getElementById(`${cfg.prefix}-badge`).value = item.badge || '';
+      document.getElementById(`${cfg.prefix}-fee`).value = item.fee || '';
+      document.getElementById(`${cfg.prefix}-distance`).value = item.distance || '';
+      document.getElementById(`${cfg.prefix}-map-query`).value = item.map_query || '';
+      document.getElementById(`${cfg.prefix}-sort`).value = item.sort_order ?? 1;
+      document.getElementById(`${cfg.prefix}-desc`).value = item.description || '';
+
+      document.getElementById(`${cfg.prefix}-form-title`).textContent = `수정 (${item.name})`;
+      document.getElementById(`${cfg.prefix}-submit-btn`).textContent = '수정 저장하기';
+      document.getElementById(`${cfg.prefix}-cancel-btn`).classList.remove('hidden');
+      document.getElementById(cfg.cardId).scrollIntoView({ behavior: 'smooth' });
     };
 
-    document.getElementById('traffic-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById('tr-msg');
-      msg.textContent = '저장 중...';
-      const name = document.getElementById('tr-name').value.trim();
-      const payload = {
-        category: document.getElementById('tr-category').value,
-        badge: document.getElementById('tr-badge').value.trim(),
-        name,
-        fee: document.getElementById('tr-fee').value.trim(),
-        distance: document.getElementById('tr-distance').value.trim(),
-        map_query: document.getElementById('tr-map-query').value.trim() || name,
-        sort_order: parseInt(document.getElementById('tr-sort').value, 10) || 1,
-        description: document.getElementById('tr-desc').value.trim()
-      };
-      const { error } = editingTrafficId
-        ? await sb.from('traffic_guides').update(payload).eq('id', editingTrafficId)
-        : await sb.from('traffic_guides').insert([payload]);
-      if (error) return (msg.textContent = '저장 실패: ' + error.message);
-      resetTrafficForm();
-      msg.textContent = '저장되었습니다!';
-      loadTrafficGuides();
+    Object.entries(TRAFFIC_CONFIG).forEach(([cat, cfg]) => {
+      document.getElementById(`${cfg.prefix}-cancel-btn`).addEventListener('click', () => {
+        resetTrafficCategoryForm(cat);
+      });
+
+      document.getElementById(cfg.formId).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById(`${cfg.prefix}-msg`);
+        msg.textContent = '저장 중...';
+
+        const name = document.getElementById(`${cfg.prefix}-name`).value.trim();
+        const payload = {
+          category: cat,
+          name,
+          badge: document.getElementById(`${cfg.prefix}-badge`).value.trim(),
+          fee: document.getElementById(`${cfg.prefix}-fee`).value.trim(),
+          distance: document.getElementById(`${cfg.prefix}-distance`).value.trim(),
+          map_query: document.getElementById(`${cfg.prefix}-map-query`).value.trim() || name,
+          sort_order: parseInt(document.getElementById(`${cfg.prefix}-sort`).value, 10) || 1,
+          description: document.getElementById(`${cfg.prefix}-desc`).value.trim()
+        };
+
+        const editId = editingTrafficIds[cat];
+        const { error } = editId
+          ? await sb.from('traffic_guides').update(payload).eq('id', editId)
+          : await sb.from('traffic_guides').insert([payload]);
+
+        if (error) return (msg.textContent = '저장 실패: ' + error.message);
+        resetTrafficCategoryForm(cat);
+        msg.textContent = '저장되었습니다!';
+        loadTrafficGuides();
+      });
     });
 
     window.deleteTraffic = async (id) => {
@@ -811,7 +954,7 @@
         .order('sort_order', { ascending: true })
         .order('id', { ascending: true });
       const list = document.getElementById('courses-list');
-      if (error) return (list.textContent = '불러오기 실패 (1단계 SQL 실행 확인): ' + error.message);
+      if (error) return (list.textContent = '불러오기 실패: ' + error.message);
       if (!data.length) return (list.textContent = '등록된 추천 코스가 없습니다.');
       coursesCache = data;
       list.innerHTML = data.map(c => `
@@ -938,7 +1081,6 @@
       loadCommunityAdmin();
     };
 
-    // 초기 코스 경유지 입력칸 2개 세팅
     addCourseStepRow();
     addCourseStepRow();
     checkAuth();
