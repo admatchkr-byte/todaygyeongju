@@ -222,12 +222,17 @@
             if (activePostId) {
                 sessionStorage.setItem('tg_board_return_post_id', String(activePostId));
             }
-            const { error } = await sb.auth.signInWithOAuth({
-                provider: 'kakao',
-                options: {
-                    redirectTo: window.location.origin + window.location.pathname
-                }
-            });
+           const { error } = await sb.auth.signInWithOAuth({
+    provider: 'kakao',
+    options: {
+        redirectTo: window.location.origin + window.location.pathname,
+        scopes: 'profile_nickname profile_image',
+        queryParams: {
+            scope: 'profile_nickname profile_image'
+        }
+    }
+});
+            
             if (error) {
                 console.error(error);
                 alert('카카오 로그인 연결 중 오류가 발생했습니다. Supabase 카카오 설정을 확인해 주세요.');
