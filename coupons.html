@@ -692,27 +692,22 @@
                     <h3 class="text-base font-bold text-[#2c2522] pb-3 mb-3.5 border-b border-[#ece5db]">업체정보</h3>
                     <ul class="space-y-2.5 text-xs md:text-sm text-[#3d332c]">
                         <li class="flex items-center gap-2.5">
-                            <span class="w-6 text-center text-[#2c2522] font-bold">📞</span>
                             <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">전 화 :</span>
                             <a href="${cp.phone ? `tel:${esc(cp.phone)}` : '#'}" class="font-medium text-[#2c2522]">${esc(cp.phone || '매장 문의')}</a>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="px-1 py-0.5 text-[9px] font-extrabold border border-[#2c2522] rounded-xs leading-none">OPEN</span>
                             <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 중 :</span>
                             <span>${esc(cp.weekday_hours || '매장 문의')}</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="px-1 py-0.5 text-[9px] font-extrabold border border-[#2c2522] rounded-xs leading-none">OPEN</span>
                             <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 말 :</span>
                             <span>${esc(cp.weekend_hours || cp.weekday_hours || '매장 문의')}</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="px-1 py-0.5 text-[9px] font-extrabold bg-[#2c2522] text-white rounded-xs leading-none">CLOSED</span>
                             <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">휴 일 :</span>
                             <span>${esc(cp.closed_days || '연중무휴')}</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <span class="w-6 text-center text-[#2c2522] font-bold">🏠</span>
                             <span class="w-14 shrink-0 text-[#6b5b4d] font-medium">주 소 :</span>
                             <span class="flex-1 leading-snug">${esc(cp.address || `경주시 ${areaName} 일대`)}</span>
                         </li>
@@ -738,7 +733,6 @@
 
                     <div class="border border-[#e6d5c3] rounded-xl overflow-hidden bg-[#faf8f5]">
                         <div class="p-4 text-center border-b border-[#ece5db]">
-                            <div class="text-xs font-bold text-[#7b432a] mb-1">📍 [${esc(areaName)}] ${esc(cp.store_name)}</div>
                             <div class="text-xs text-[#5c534e]">${esc(cp.address || `경주시 ${areaName}`)}</div>
                         </div>
                         <div class="grid grid-cols-2 divide-x divide-[#ece5db] bg-white">
