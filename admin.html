@@ -223,11 +223,10 @@
             <label>쿠폰 제시용 이미지 (선택 · 없으면 자동 디자인 쿠폰카드 표시)</label>
             <input type="file" id="cp-image" accept="image/*" />
             <div id="cp-image-hint" class="hint hidden"></div>
-
             <label id="cp-clear-img-wrap" class="hidden" style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;color:#b91c1c;">
-  <input type="checkbox" id="cp-clear-image" style="width:auto;margin:0;">
-  <span>기존 쿠폰 이미지도 함께 삭제</span>
-</label>
+              <input type="checkbox" id="cp-clear-image" style="width:auto;margin:0;">
+              <span>기존 쿠폰 이미지도 함께 삭제</span>
+            </label>
 
             <div class="btn-row">
               <button type="submit" id="cp-submit-btn">쿠폰 등록하기</button>
@@ -508,10 +507,9 @@
       storePhotoItems = [];
       renderStorePhotoPreview();
 
-      document.getElementById('cp-clear-image').checked = false;
-document.getElementById('cp-clear-img-wrap').classList.add('hidden');
-
       document.getElementById('coupon-form').reset();
+      document.getElementById('cp-clear-image').checked = false;
+      document.getElementById('cp-clear-img-wrap').classList.add('hidden');
       document.getElementById('cp-area').value = '황리단길';
       document.getElementById('cp-category').value = '맛집';
       document.getElementById('cp-form-title').textContent = '새 제휴 쿠폰 등록';
@@ -542,6 +540,9 @@ document.getElementById('cp-clear-img-wrap').classList.add('hidden');
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
       const loggedIn = !!session;
+      if (loggedIn) {
+        localStorage.setItem('tg_ignore_visit', '1');
+      }
       document.getElementById('login-section').classList.toggle('hidden', loggedIn);
       document.getElementById('admin-section').classList.toggle('hidden', !loggedIn);
       document.getElementById('logout-btn').classList.toggle('hidden', !loggedIn);
@@ -616,8 +617,6 @@ document.getElementById('cp-clear-img-wrap').classList.add('hidden');
             </div>
             <div class="actions">
               <button class="edit" onclick="editCoupon(${cp.id})">수정</button>
-              document.getElementById('cp-clear-image').checked = false;
-document.getElementById('cp-clear-img-wrap').classList.toggle('hidden', !editingImageUrl);
               <button class="danger" onclick="deleteCoupon(${cp.id})">삭제</button>
             </div>
           </div>
@@ -664,6 +663,9 @@ document.getElementById('cp-clear-img-wrap').classList.toggle('hidden', !editing
         : '현재 등록된 쿠폰 제시용 이미지가 없습니다.';
       hint.classList.remove('hidden');
 
+      document.getElementById('cp-clear-image').checked = false;
+      document.getElementById('cp-clear-img-wrap').classList.toggle('hidden', !editingImageUrl);
+
       document.getElementById('cp-msg').textContent = '';
       document.getElementById('coupon-form-card').scrollIntoView({ behavior: 'smooth' });
     };
@@ -687,10 +689,10 @@ document.getElementById('cp-clear-img-wrap').classList.toggle('hidden', !editing
         }
       }
 
-     let imageUrl = editingCouponId ? editingImageUrl : '';
-if (document.getElementById('cp-clear-image').checked) {
-  imageUrl = '';
-}
+      let imageUrl = editingCouponId ? editingImageUrl : '';
+      if (document.getElementById('cp-clear-image').checked) {
+        imageUrl = '';
+      }
       const file = document.getElementById('cp-image').files[0];
       if (file) {
         const ext = file.name.split('.').pop();
@@ -862,7 +864,7 @@ if (document.getElementById('cp-clear-image').checked) {
       }
     };
 
-    // ==================== 3. 주차장 · 짐보관 · 버스 관리 (카테고리 필터 포함) ====================
+    // ==================== 3. 주차장 · 짐보관 · 버스 관리 ====================
     function renderGuidesFiltered() {
       const bar = document.getElementById('guides-filter-bar');
       const list = document.getElementById('guides-list');
@@ -1002,12 +1004,11 @@ if (document.getElementById('cp-clear-image').checked) {
       }
     };
 
-    // ==================== 4. 자유게시판 관리 (카테고리 필터 포함) ====================
+    // ==================== 4. 자유게시판 관리 ====================
     function renderBoardFiltered() {
       const bar = document.getElementById('board-filter-bar');
       const postList = document.getElementById('posts-admin-list');
 
-      // 기본 카테고리 + 실제 게시글에 존재하는 카테고리 추출
       const defaultCats = ['자유', '질문/정보', '맛집추천', '동행구함'];
       const existingCats = [...new Set(postsCache.map(p => p.category).filter(Boolean))];
       const allCats = [...new Set([...defaultCats, ...existingCats])];
