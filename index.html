@@ -57,12 +57,14 @@
                 <a href="#events" class="hover:text-[#8c4a32] transition">오늘의 행사</a>
             </nav>
 
-            <!-- 오른쪽: 경주 현재 기온만 미니멀하게 표시 -->
-            <div class="flex items-center gap-1.5 text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-3 py-1 rounded-full shrink-0">
-                <span class="text-[#8c4a32] font-medium">경주</span>
-                <strong id="temp-text" class="text-[#2c2522] font-bold">-</strong>
+            <!-- 오른쪽: 경주 기온 + 방문자 수 (미니멀 캡슐 표시) -->
+            <div class="flex items-center gap-1.5 text-[10px] md:text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
+                <span>경주 <strong id="temp-text" class="text-[#8c4a32] font-bold">-</strong></span>
+                <span class="text-[#d6c7b4]">·</span>
+                <span>전체 <strong id="total-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+                <span class="text-[#d6c7b4]">·</span>
+                <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
             </div>
-        </div>
     </header>
 
     <main class="flex-grow">
@@ -269,11 +271,6 @@
                 </a>
             </div>
 
-            <div class="flex items-center justify-center gap-2 text-[11px] text-gray-400 mb-1.5">
-                <span>누적 방문 <strong id="total-visit-count" class="text-[#6b5b4d] font-semibold">-</strong>명</span>
-                <span>·</span>
-                <span>오늘 방문 <strong id="today-visit-count" class="text-[#6b5b4d] font-semibold">-</strong>명</span>
-            </div>
             <p class="text-[11px] text-gray-400">© 2026 Today Gyeongju. All rights reserved.</p>
         </div>
     </footer>
