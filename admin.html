@@ -99,6 +99,32 @@
       margin: 0; padding: 2px 6px; font-size: 11px; background: #eee6dc; color: var(--text); border-radius: 4px;
     }
     .photo-controls button.del { background: #fde8e8; color: #b91c1c; }
+
+    /* 회원 관리 검색표 스타일 */
+    .member-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+    }
+    .member-toolbar input { flex: 1; min-width: 220px; }
+    .member-toolbar select { width: auto; min-width: 145px; }
+    .member-table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 10px;
+    }
+    .member-table {
+      width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;
+    }
+    .member-table th {
+      background: #faf6f0; color: var(--muted); font-weight: 700;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .member-table td {
+      padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .member-table tr:last-child td { border-bottom: none; }
+    .member-table tr:hover td { background: #fffcf7; }
+    .uid-pill {
+      font-family: monospace; font-size: 11px; background: #f3ece2;
+      color: #5c4d40; padding: 3px 7px; border-radius: 6px;
+    }
   </style>
 </head>
 <body>
@@ -133,6 +159,7 @@
         <button class="tab-btn" data-tab="board-tab">자유게시판 관리</button>
         <button class="tab-btn" data-tab="reviews-tab">매장 후기 관리</button>
         <button class="tab-btn" data-tab="chat-tab">채팅방 관리</button>
+        <button class="tab-btn" data-tab="members-tab">회원 · 닉네임 관리</button>
       </div>
 
       <!-- ==================== 1. 쿠폰 · 매장 관리 탭 ==================== -->
@@ -384,6 +411,47 @@
           <div id="chat-admin-list">불러오는 중...</div>
         </div>
       </div>
+
+      <!-- ==================== 7. 회원 · 닉네임 관리 탭 ==================== -->
+      <div id="members-tab" class="tab-panel hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+            <h2 style="border:none; padding:0; margin:0;">
+              가입 회원 · 고유 닉네임 검색표 <span id="member-total-badge" class="badge" style="margin-left:6px;">0명</span>
+            </h2>
+            <button type="button" class="secondary" onclick="loadMembersAdmin()" style="padding:6px 12px; font-size:12px;">↻ 새로고침</button>
+          </div>
+
+          <div class="member-toolbar">
+            <input type="text" id="member-search-input" placeholder="🔍 닉네임 또는 회원 ID(UID) 검색..." />
+            <select id="member-sort-select">
+              <option value="recent">최근 설정/변경순</option>
+              <option value="name">닉네임 가나다순</option>
+            </select>
+          </div>
+
+          <div class="member-table-wrap">
+            <table class="member-table">
+              <thead>
+                <tr>
+                  <th style="width:52px;">번호</th>
+                  <th>고유 닉네임</th>
+                  <th>활동 내역</th>
+                  <th>회원 고유 ID (UID)</th>
+                  <th>설정/변경 일시</th>
+                  <th style="width:150px; text-align:right;">관리</th>
+                </tr>
+              </thead>
+              <tbody id="members-table-body">
+                <tr><td colspan="6" style="text-align:center; padding:24px; color:#7a6c5d;">회원 목록을 불러오는 중입니다...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" style="margin-top:10px;">
+            * '닉네임 변경'은 부적절한 닉네임을 관리자가 즉시 수정할 때, '초기화'는 해당 회원이 다음 로그인 시 새 닉네임을 다시 설정하도록 강제할 때 사용합니다.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -407,6 +475,9 @@
 
     let postsCache = [];
     let currentBoardFilter = 'all';
+
+    let reviewsCache = [];
+    let membersCache = [];
 
     const escapeHtml = (str = '') =>
       String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -550,9 +621,10 @@
         await loadCoupons();
         loadEvents();
         loadGuides();
-        loadBoardAdmin();
-        loadReviewsAdmin();
+        await loadBoardAdmin();
+        await loadReviewsAdmin();
         loadChatAdmin();
+        loadMembersAdmin();
       }
     }
 
@@ -1067,6 +1139,7 @@
       }
       postsCache = posts || [];
       renderBoardFiltered();
+      if (membersCache.length) renderMembersTable();
     }
 
     window.adminDeletePost = async (id) => {
@@ -1083,14 +1156,19 @@
         .from('coupon_reviews')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(100);
 
       if (rvErr) {
         rvList.textContent = '후기 불러오기 실패: ' + rvErr.message;
-      } else if (!reviews || !reviews.length) {
+        return;
+      }
+      reviewsCache = reviews || [];
+      if (membersCache.length) renderMembersTable();
+
+      if (!reviewsCache.length) {
         rvList.textContent = '등록된 매장 후기가 없습니다.';
       } else {
-        rvList.innerHTML = reviews.map(rv => {
+        rvList.innerHTML = reviewsCache.map(rv => {
           const store = couponsCache.find(c => c.id === rv.coupon_id);
           const storeName = store ? store.store_name : `매장 #${rv.coupon_id}`;
           return `
@@ -1155,6 +1233,114 @@
       const { error } = await sb.from('chat_messages').delete().eq('id', id);
       if (error) alert('삭제 실패: ' + error.message);
       else loadChatAdmin();
+    };
+
+    // ==================== 7. 회원 · 닉네임 관리 ====================
+    window.loadMembersAdmin = async () => {
+      const tbody = document.getElementById('members-table-body');
+      const { data, error } = await sb
+        .from('profiles')
+        .select('*')
+        .order('updated_at', { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#b91c1c;">불러오기 실패: ${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+
+      membersCache = data || [];
+      renderMembersTable();
+    };
+
+    function renderMembersTable() {
+      const tbody = document.getElementById('members-table-body');
+      const badgeEl = document.getElementById('member-total-badge');
+      const keyword = (document.getElementById('member-search-input').value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('member-sort-select').value;
+
+      badgeEl.textContent = `총 ${membersCache.length}명`;
+
+      let list = membersCache.filter(m => {
+        if (!keyword) return true;
+        return (
+          (m.nickname || '').toLowerCase().includes(keyword) ||
+          (m.id || '').toLowerCase().includes(keyword)
+        );
+      });
+
+      if (sortBy === 'name') {
+        list = [...list].sort((a, b) => (a.nickname || '').localeCompare(b.nickname || '', 'ko'));
+      }
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#7a6c5d;">${keyword ? '검색 결과와 일치하는 회원이 없습니다.' : '등록된 회원 프로필이 없습니다.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((m, idx) => {
+        const postCnt = postsCache.filter(p => p.user_id === m.id).length;
+        const revCnt = reviewsCache.filter(r => r.user_id === m.id).length;
+        const shortUid = (m.id || '').slice(0, 8) + '...';
+        const updatedText = m.updated_at ? m.updated_at.slice(0, 16).replace('T', ' ') : '-';
+
+        return `
+          <tr>
+            <td style="color:#7a6c5d; font-weight:600;">${idx + 1}</td>
+            <td><strong style="font-size:14px; color:#2f261f;">${escapeHtml(m.nickname)}</strong></td>
+            <td style="font-size:12px; color:#7a6c5d;">게시글 ${postCnt} · 후기 ${revCnt}</td>
+            <td><span class="uid-pill" title="${escapeHtml(m.id)}">${escapeHtml(shortUid)}</span></td>
+            <td style="font-size:12px; color:#7a6c5d;">${escapeHtml(updatedText)}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" class="edit" onclick="adminRenameMember('${escapeHtml(m.id)}', '${escapeHtml(m.nickname)}')">닉네임 변경</button>
+              <button type="button" class="danger" onclick="adminResetMemberNickname('${escapeHtml(m.id)}', '${escapeHtml(m.nickname)}')">초기화</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('member-search-input').addEventListener('input', renderMembersTable);
+    document.getElementById('member-sort-select').addEventListener('change', renderMembersTable);
+
+    window.adminRenameMember = async (userId, currentNick) => {
+      const next = prompt(`'${currentNick}' 회원의 새 닉네임을 입력하세요 (2~12자, 중복 불가):`, currentNick);
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (trimmed.length < 2 || trimmed.length > 12) {
+        alert('닉네임은 2자 이상 12자 이하로 입력해 주세요.');
+        return;
+      }
+      if (trimmed === currentNick) return;
+
+      const { error } = await sb
+        .from('profiles')
+        .update({ nickname: trimmed, updated_at: new Date().toISOString() })
+        .eq('id', userId);
+
+      if (error) {
+        if (error.code === '23505') {
+          alert(`'${trimmed}'은(는) 이미 다른 회원이 사용 중인 닉네임입니다.`);
+        } else {
+          alert('변경 실패: ' + error.message);
+        }
+        return;
+      }
+
+      alert(`닉네임이 '${trimmed}'(으)로 변경되었습니다.`);
+      await loadMembersAdmin();
+    };
+
+    window.adminResetMemberNickname = async (userId, currentNick) => {
+      if (!confirm(`'${currentNick}' 회원의 닉네임을 초기화할까요?\n(초기화하면 해당 회원이 다음 로그인 시 새 닉네임을 다시 설정하게 됩니다.)`)) return;
+
+      const { error } = await sb.from('profiles').delete().eq('id', userId);
+      if (error) {
+        alert('초기화 실패: ' + error.message);
+        return;
+      }
+
+      alert('닉네임이 초기화되었습니다.');
+      await loadMembersAdmin();
     };
 
     checkAuth();
