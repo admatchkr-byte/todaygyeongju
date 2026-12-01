@@ -436,7 +436,7 @@
                 <tr>
                   <th style="width:52px;">번호</th>
                   <th>고유 닉네임</th>
-                  <th>활동 내역</th>
+                  <th>활동 내역 (클릭 시 상세 조회)</th>
                   <th>회원 고유 ID (UID)</th>
                   <th>설정/변경 일시</th>
                   <th style="width:150px; text-align:right;">관리</th>
@@ -448,10 +448,20 @@
             </table>
           </div>
           <p class="hint" style="margin-top:10px;">
-            * '닉네임 변경'은 부적절한 닉네임을 관리자가 즉시 수정할 때, '초기화'는 해당 회원이 다음 로그인 시 새 닉네임을 다시 설정하도록 강제할 때 사용합니다.
+            * 활동 내역 버튼을 누르면 해당 회원이 작성한 게시글·댓글·후기 전문을 확인하고 바로 삭제할 수 있습니다.<br>
+            * '닉네임 변경'은 부적절한 닉네임을 관리자가 즉시 수정할 때, '초기화'는 다음 로그인 시 새 닉네임을 다시 설정하도록 강제할 때 사용합니다.
           </p>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== 회원 활동 내역 상세 모달 ==================== -->
+  <div id="member-activity-modal" class="hidden" style="position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:680px; width:100%; max-height:86vh; overflow-y:auto; margin:0; position:relative;">
+      <button type="button" onclick="closeMemberActivityModal()" class="secondary" style="position:absolute; top:18px; right:18px; padding:6px 12px; font-size:13px;">✕ 닫기</button>
+      <h2 id="activity-modal-title" style="padding-right:70px;">회원 활동 내역</h2>
+      <div id="activity-modal-body" style="font-size:13px; line-height:1.6;">불러오는 중...</div>
     </div>
   </div>
 
@@ -476,6 +486,7 @@
     let postsCache = [];
     let currentBoardFilter = 'all';
 
+    let commentsCache = [];
     let reviewsCache = [];
     let membersCache = [];
 
@@ -621,8 +632,11 @@
         await loadCoupons();
         loadEvents();
         loadGuides();
-        await loadBoardAdmin();
-        await loadReviewsAdmin();
+        await Promise.all([
+          loadBoardAdmin(),
+          loadCommentsAdmin(),
+          loadReviewsAdmin()
+        ]);
         loadChatAdmin();
         loadMembersAdmin();
       }
@@ -1076,7 +1090,7 @@
       }
     };
 
-    // ==================== 4. 자유게시판 관리 ====================
+    // ==================== 4. 자유게시판 관리 & 댓글 로드 ====================
     function renderBoardFiltered() {
       const bar = document.getElementById('board-filter-bar');
       const postList = document.getElementById('posts-admin-list');
@@ -1131,7 +1145,7 @@
         .from('board_posts')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(100);
+        .limit(300);
 
       if (postErr) {
         postList.textContent = '게시글 불러오기 실패: ' + postErr.message;
@@ -1142,11 +1156,23 @@
       if (membersCache.length) renderMembersTable();
     }
 
+    async function loadCommentsAdmin() {
+      const { data } = await sb
+        .from('board_comments')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      commentsCache = data || [];
+      if (membersCache.length) renderMembersTable();
+    }
+
     window.adminDeletePost = async (id) => {
       if (!confirm('이 게시글과 댓글을 모두 삭제할까요?')) return;
       const { error } = await sb.from('board_posts').delete().eq('id', id);
       if (error) alert('삭제 실패: ' + error.message);
-      else loadBoardAdmin();
+      else {
+        await Promise.all([loadBoardAdmin(), loadCommentsAdmin()]);
+      }
     };
 
     // ==================== 5. 매장 후기 관리 ====================
@@ -1156,7 +1182,7 @@
         .from('coupon_reviews')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(100);
+        .limit(300);
 
       if (rvErr) {
         rvList.textContent = '후기 불러오기 실패: ' + rvErr.message;
@@ -1235,7 +1261,7 @@
       else loadChatAdmin();
     };
 
-    // ==================== 7. 회원 · 닉네임 관리 ====================
+    // ==================== 7. 회원 · 닉네임 관리 & 활동 내역 상세 모달 ====================
     window.loadMembersAdmin = async () => {
       const tbody = document.getElementById('members-table-body');
       const { data, error } = await sb
@@ -1279,6 +1305,7 @@
 
       tbody.innerHTML = list.map((m, idx) => {
         const postCnt = postsCache.filter(p => p.user_id === m.id).length;
+        const cmtCnt = commentsCache.filter(c => c.user_id === m.id).length;
         const revCnt = reviewsCache.filter(r => r.user_id === m.id).length;
         const shortUid = (m.id || '').slice(0, 8) + '...';
         const updatedText = m.updated_at ? m.updated_at.slice(0, 16).replace('T', ' ') : '-';
@@ -1287,7 +1314,12 @@
           <tr>
             <td style="color:#7a6c5d; font-weight:600;">${idx + 1}</td>
             <td><strong style="font-size:14px; color:#2f261f;">${escapeHtml(m.nickname)}</strong></td>
-            <td style="font-size:12px; color:#7a6c5d;">게시글 ${postCnt} · 후기 ${revCnt}</td>
+            <td>
+              <button type="button" class="secondary" style="padding:5px 10px; font-size:12px;"
+                onclick="openMemberActivityModal('${escapeHtml(m.id)}', '${escapeHtml(m.nickname)}')">
+                게시글 ${postCnt} · 댓글 ${cmtCnt} · 후기 ${revCnt} ↗
+              </button>
+            </td>
             <td><span class="uid-pill" title="${escapeHtml(m.id)}">${escapeHtml(shortUid)}</span></td>
             <td style="font-size:12px; color:#7a6c5d;">${escapeHtml(updatedText)}</td>
             <td style="text-align:right; white-space:nowrap;">
@@ -1301,6 +1333,90 @@
 
     document.getElementById('member-search-input').addEventListener('input', renderMembersTable);
     document.getElementById('member-sort-select').addEventListener('change', renderMembersTable);
+
+    window.openMemberActivityModal = async (userId, nickname) => {
+      const modal = document.getElementById('member-activity-modal');
+      const titleEl = document.getElementById('activity-modal-title');
+      const bodyEl = document.getElementById('activity-modal-body');
+
+      titleEl.textContent = `'${nickname}' 회원의 활동 내역`;
+      bodyEl.innerHTML = '<p style="color:#7a6c5d; padding:20px 0; text-align:center;">활동 내역을 조회하는 중입니다...</p>';
+      modal.classList.remove('hidden');
+
+      const [postRes, cmtRes, revRes] = await Promise.all([
+        sb.from('board_posts').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+        sb.from('board_comments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+        sb.from('coupon_reviews').select('*').eq('user_id', userId).order('created_at', { ascending: false })
+      ]);
+
+      const userPosts = postRes.data || [];
+      const userComments = cmtRes.data || [];
+      const userReviews = revRes.data || [];
+
+      const postsHtml = userPosts.length
+        ? userPosts.map(p => `
+            <div class="item">
+              <div class="item-info">
+                <div><span class="badge">${escapeHtml(p.category)}</span> <strong>${escapeHtml(p.title)}</strong> <span style="font-size:11px;color:#8d7f70;">${(p.created_at || '').slice(0, 16).replace('T', ' ')}</span></div>
+                <div style="font-size:12px;color:#4a3f35;margin-top:4px;white-space:pre-line;">${escapeHtml(p.content)}</div>
+              </div>
+              <button type="button" class="danger" onclick="deleteActivityItem('board_posts', ${p.id}, '${escapeHtml(userId)}', '${escapeHtml(nickname)}')">삭제</button>
+            </div>
+          `).join('')
+        : '<div style="color:#8d7f70; padding:8px 0;">작성한 게시글이 없습니다.</div>';
+
+      const commentsHtml = userComments.length
+        ? userComments.map(c => `
+            <div class="item">
+              <div class="item-info">
+                <div style="font-size:11px;color:#8d7f70;">게시글 #${c.post_id} · ${(c.created_at || '').slice(0, 16).replace('T', ' ')}</div>
+                <div style="font-size:12px;color:#2f261f;margin-top:3px;white-space:pre-line;">${escapeHtml(c.content)}</div>
+              </div>
+              <button type="button" class="danger" onclick="deleteActivityItem('board_comments', ${c.id}, '${escapeHtml(userId)}', '${escapeHtml(nickname)}')">삭제</button>
+            </div>
+          `).join('')
+        : '<div style="color:#8d7f70; padding:8px 0;">작성한 댓글이 없습니다.</div>';
+
+      const reviewsHtml = userReviews.length
+        ? userReviews.map(r => {
+            const store = couponsCache.find(cp => cp.id === r.coupon_id);
+            const storeName = store ? store.store_name : `매장 #${r.coupon_id}`;
+            return `
+              <div class="item">
+                <div class="item-info">
+                  <div><span class="badge">${escapeHtml(storeName)}</span> <span class="badge">${'★'.repeat(r.rating || 5)}</span> <span style="font-size:11px;color:#8d7f70;">${(r.created_at || '').slice(0, 16).replace('T', ' ')}</span></div>
+                  <div style="font-size:12px;color:#4a3f35;margin-top:4px;white-space:pre-line;">${escapeHtml(r.content)}</div>
+                </div>
+                <button type="button" class="danger" onclick="deleteActivityItem('coupon_reviews', ${r.id}, '${escapeHtml(userId)}', '${escapeHtml(nickname)}')">삭제</button>
+              </div>
+            `;
+          }).join('')
+        : '<div style="color:#8d7f70; padding:8px 0;">작성한 매장 후기가 없습니다.</div>';
+
+      bodyEl.innerHTML = `
+        <h3 class="sub-title" style="margin-top:6px;">📝 작성한 게시글 (${userPosts.length}건)</h3>
+        ${postsHtml}
+        <h3 class="sub-title">💬 작성한 댓글 (${userComments.length}건)</h3>
+        ${commentsHtml}
+        <h3 class="sub-title">⭐ 작성한 매장 후기 (${userReviews.length}건)</h3>
+        ${reviewsHtml}
+      `;
+    };
+
+    window.closeMemberActivityModal = () => {
+      document.getElementById('member-activity-modal').classList.add('hidden');
+    };
+
+    window.deleteActivityItem = async (tableName, itemId, userId, nickname) => {
+      if (!confirm('이 활동 내역을 삭제할까요?')) return;
+      const { error } = await sb.from(tableName).delete().eq('id', itemId);
+      if (error) {
+        alert('삭제 실패: ' + error.message);
+        return;
+      }
+      await Promise.all([loadBoardAdmin(), loadCommentsAdmin(), loadReviewsAdmin()]);
+      await openMemberActivityModal(userId, nickname);
+    };
 
     window.adminRenameMember = async (userId, currentNick) => {
       const next = prompt(`'${currentNick}' 회원의 새 닉네임을 입력하세요 (2~12자, 중복 불가):`, currentNick);
