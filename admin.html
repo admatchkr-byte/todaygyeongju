@@ -621,7 +621,15 @@
     // ==================== 인증 ====================
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      const loggedIn = !!session;
+      const ADMIN_EMAIL = '본인의_실제_관리자이메일@gmail.com'; // ← 실제 로그인 이메일로 변경
+
+async function checkAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  const loggedIn = Boolean(
+    session?.user?.email &&
+    session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+  );
+ 
       if (loggedIn) {
         localStorage.setItem('tg_ignore_visit', '1');
       }
