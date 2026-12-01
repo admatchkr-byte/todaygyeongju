@@ -39,9 +39,9 @@
         }
     </style>
     <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
@@ -177,6 +177,77 @@
             '🍜', '🍲', '🍖', '☕', '🍰', '🍺', '🏯', '📸', '☀️', '☔'
         ];
 
+        // 초성 욕설 · 비속어 · 혐오 표현 금칙어 목록
+        const BANNED_CHAT_WORDS = [
+            'ㅅㅂ', 'ㅆㅂ', 'ㅅㅃ', 'ㅆㅃ', 'ㅅㅍ', 'ㅆㅍ',
+            'ㅅㅂㄴ', 'ㅅㅂㄹ', 'ㅆㅂㄴ', 'ㅆㅂㄹ',
+            'ㅂㅅ', 'ㅃㅅ', 'ㅂㅅㄴ', 'ㅂㅅㄹ', '븅ㅅ',
+            'ㅈㄹ', 'ㅉㄹ', 'ㅈㄹㄴ',
+            'ㄱㅅㄲ', 'ㄱㅅㅋ', 'ㄱㅅㄱ',
+            'ㄴㄱㅁ', 'ㄴㄱㅃ',
+            'ㅁㅊ', 'ㅁㅊㄴ', 'ㅁㅊㄹ',
+            'ㅈㄴ', 'ㅉㄴ',
+            'ㅇㅊ', 'ㄷㅊ', 'ㄲㅈ', 'ㄷㅈ',
+            '시발', '씨발', '시팔', '씨팔', '시바', '씨바', '시벌', '씨벌', '시불', '씨불',
+            '시발놈', '시발롬', '씨발놈', '씨발롬', '시발년', '씨발년', '슈발', '슈벌',
+            '병신', '븅신', '빙신', '병딱', '지랄', '찌랄',
+            '개새끼', '개새기', '개색기', '개색히', '개세끼', '새끼', '색기', '쉐리',
+            '존나', '졸라', '미친놈', '미친년', '미친새끼',
+            '닥쳐', '꺼져', '뒤져', '디져', '뒈져', '죽어', '자살',
+            '호로', '후레', '쌍놈', '쌍년', '잡놈', '잡년', '걸레', '창녀', '창남', '화냥년',
+            '엿먹어', '뻐큐', 'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cunt',
+            '느금마', '느금', '애미', '애비', '니미', '니엄마', '니애미', '엠창',
+            '보지', '자지', '섹스', '야동', '자위', '딸딸이', '강간', '성폭행', '성노예', 'porn', 'sex',
+            '한남', '한녀', '김치녀', '된장녀', '맘충', '틀딱', '급식충', '장애인', '병자', '애자',
+            '일베', '메갈', '워마드', '노무현', '운지', '홍어', '통구이', '짱깨', '쪽바리', '깜둥이'
+        ];
+
+        const BANNED_NICK_ADMIN_WORDS = ['관리자', '운영자', '운영진', '어드민', 'admin', 'administrator', 'master', 'system', '오늘경주', '공식'];
+
+        // 모음 없는 자음(초성) 및 욕설 검사 함수 (ㅋㅋ, ㅎㅎ, ㅠㅠ, ㅜㅜ, ㅇㅇ, ㄴㄴ만 허용)
+        function validateChatText(rawText, isNickname = false) {
+            const text = (rawText || '').trim();
+            if (!text) return isNickname ? '닉네임을 입력해 주세요.' : '메시지를 입력해 주세요.';
+
+            // 스티커 전송 코드는 통과
+            if (!isNickname && text.startsWith(STICKER_PREFIX)) return '';
+
+            const lower = text.toLowerCase();
+            // 공백·숫자·특수문자 제거 (예: ㅅ.ㅂ, ㅅ ㅂ ㄴ, 시1발 우회 방지)
+            const compactKorean = lower.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+            const compactAlpha = lower.replace(/[^a-z]/g, '');
+
+            for (const bad of BANNED_CHAT_WORDS) {
+                if (lower.includes(bad) || (compactKorean && compactKorean.includes(bad)) || (compactAlpha && compactAlpha.includes(bad))) {
+                    return isNickname
+                        ? '부적절한 단어나 초성 욕설은 닉네임으로 사용할 수 없습니다.'
+                        : '부적절한 표현이나 초성 욕설은 전송할 수 없습니다.';
+                }
+            }
+
+            if (isNickname && !isAdmin) {
+                for (const adm of BANNED_NICK_ADMIN_WORDS) {
+                    if (lower.includes(adm) || (compactKorean && compactKorean.includes(adm)) || (compactAlpha && compactAlpha.includes(adm))) {
+                        return '운영진 사칭 우려가 있는 닉네임은 사용할 수 없습니다.';
+                    }
+                }
+            }
+
+            // 모음 없는 단독 자음(초성) 입력 차단 (단, 채팅에서는 ㅋㅋ, ㅎㅎ, ㅇㅇ, ㄴㄴ 허용 / 닉네임은 자음 단독 전부 차단)
+            if (isNickname) {
+                if (/[ㄱ-ㅎㅏ-ㅣ]/.test(text)) {
+                    return '닉네임에는 모음 없는 자음(초성)만 단독으로 사용할 수 없습니다.';
+                }
+            } else {
+                const allowedChosungRemoved = text.replace(/[ㅋㅎㅇㄴ]/g, '');
+                if (/[ㄱ-ㅎ]/.test(allowedChosungRemoved)) {
+                    return '모음 없는 자음(초성) 입력은 사용할 수 없습니다. (ㅋㅋ, ㅎㅎ 제외)';
+                }
+            }
+
+            return '';
+        }
+
         const renderedMessages = new Map();
         let lastSentAt = 0;
         let isAdmin = false;
@@ -208,14 +279,22 @@
         function initNickname() {
             const input = document.getElementById('nicknameInput');
             const saved = localStorage.getItem('tg_chat_nickname');
-            const nick = saved || generateRandomNick();
+            const validSaved = saved && !validateChatText(saved, true) ? saved : '';
+            const nick = validSaved || generateRandomNick();
             input.value = nick;
             localStorage.setItem('tg_chat_nickname', nick);
 
             input.addEventListener('change', () => {
-                const v = input.value.trim() || generateRandomNick();
-                input.value = v;
-                localStorage.setItem('tg_chat_nickname', v);
+                const raw = input.value.trim();
+                const err = validateChatText(raw, true);
+                if (err) {
+                    alert(err);
+                    const fallback = localStorage.getItem('tg_chat_nickname') || generateRandomNick();
+                    input.value = fallback;
+                    return;
+                }
+                input.value = raw;
+                localStorage.setItem('tg_chat_nickname', raw);
             });
 
             document.getElementById('randomNickBtn').addEventListener('click', () => {
@@ -572,15 +651,30 @@
         }
 
         async function postMessageToDb(messageText) {
+            const nickInput = document.getElementById('nicknameInput');
+            const rawNick = nickInput.value.trim();
+
+            const nickErr = validateChatText(rawNick, true);
+            if (nickErr) {
+                alert(nickErr);
+                nickInput.focus();
+                return false;
+            }
+
+            const msgErr = validateChatText(messageText, false);
+            if (msgErr) {
+                alert(msgErr);
+                return false;
+            }
+
             const now = Date.now();
             if (now - lastSentAt < 1500) {
                 alert('메시지와 이모티콘은 1.5초 간격으로 보낼 수 있습니다.');
                 return false;
             }
 
-            const nickInput = document.getElementById('nicknameInput');
             const sendBtn = document.getElementById('sendBtn');
-            const nickname = (nickInput.value.trim() || generateRandomNick()).slice(0, 12);
+            const nickname = (rawNick || generateRandomNick()).slice(0, 12);
 
             localStorage.setItem('tg_chat_nickname', nickname);
             sendBtn.disabled = true;
@@ -609,7 +703,11 @@
                 return true;
             } catch (err) {
                 console.error(err);
-                alert('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+                if ((err.message || '').includes('CHAT_BANNED')) {
+                    alert('부적절한 표현이나 초성 욕설은 전송할 수 없습니다.');
+                } else {
+                    alert('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+                }
                 return false;
             } finally {
                 sendBtn.disabled = false;
