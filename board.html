@@ -107,10 +107,6 @@
 
     <!-- 글쓰기 모달 (카카오 로그인 사용자 전용) -->
     <div id="writeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div class="flex items-center justify-between mb-1">
-    <label class="block text-xs font-semibold text-[#7a6c5d]">작성자 (카카오 프로필)</label>
-    <button type="button" onclick="if(confirm('로그아웃 하시겠습니까?')) { logoutUser(); closeWriteModal(); }" class="text-[11px] text-gray-400 hover:text-rose-600 underline">로그아웃</button>
-</div>
         <div class="bg-[#fffdf9] border border-[#e6d5c3] rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <button type="button" onclick="closeWriteModal()" class="absolute top-4 right-4 text-gray-400 hover:text-[#8c4a32] text-lg font-bold w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">✕</button>
             <h2 class="text-xl font-bold font-batang text-[#8c4a32] mb-4">새 글 작성하기</h2>
@@ -127,7 +123,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#7a6c5d] mb-1">작성자 (카카오 프로필)</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-[#7a6c5d]">작성자 (고유 닉네임)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="writeChangeNickBtn" onclick="openNicknameModal(false)" class="text-[11px] text-[#8c4a32] font-bold underline">닉네임 변경</button>
+                                <button type="button" onclick="if(confirm('로그아웃 하시겠습니까?')) { logoutUser(); closeWriteModal(); }" class="text-[11px] text-gray-400 hover:text-rose-600 underline">로그아웃</button>
+                            </div>
+                        </div>
                         <input type="text" id="postNickname" maxlength="16" required readonly class="w-full bg-[#faf6f0] border border-[#e6d5c3] rounded-xl px-3 py-2 text-sm font-semibold text-[#5c4d40]">
                     </div>
                 </div>
@@ -179,11 +181,11 @@
                 <!-- 로그인 시 댓글 입력 폼 -->
                 <form id="commentForm" class="hidden bg-[#faf8f5] border border-[#e6d5c3] rounded-xl p-3 space-y-2">
                     <div class="flex items-center justify-between text-[11px] text-[#6b5b4d] px-0.5">
-    <span>작성자: <strong id="commentAuthorLabel" class="text-[#8c4a32]">-</strong></span>
-    <button type="button" onclick="if(confirm('로그아웃 하시겠습니까?')) { logoutUser(); closeDetailModal(); }" class="text-gray-400 hover:text-rose-600 underline">로그아웃</button>
-</div>
-                    <div class="flex items-center justify-between text-[11px] text-[#6b5b4d] px-0.5">
-                        <span>작성자: <strong id="commentAuthorLabel" class="text-[#8c4a32]">-</strong></span>
+                        <div class="flex items-center gap-2">
+                            <span>작성자: <strong id="commentAuthorLabel" class="text-[#8c4a32]">-</strong></span>
+                            <button type="button" id="commentChangeNickBtn" onclick="openNicknameModal(false)" class="text-[#8c4a32] font-bold underline">닉네임 변경</button>
+                        </div>
+                        <button type="button" onclick="if(confirm('로그아웃 하시겠습니까?')) { logoutUser(); closeDetailModal(); }" class="text-gray-400 hover:text-rose-600 underline">로그아웃</button>
                     </div>
                     <div class="flex gap-2">
                         <input type="text" id="commentContent" maxlength="500" required placeholder="따뜻한 댓글을 남겨주세요" class="flex-1 bg-white border border-[#e6d5c3] rounded-lg px-3 py-2 text-xs md:text-sm">
@@ -191,6 +193,43 @@
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== 고유 닉네임 설정 전용 모달 ==================== -->
+    <div id="nicknameSetupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+        <div class="bg-[#fffdf9] border border-[#e6d5c3] rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+            <button type="button" id="nicknameCloseBtn" onclick="closeNicknameModal()" aria-label="닫기"
+                class="hidden absolute top-4 right-4 w-8 h-8 rounded-full bg-[#f4ebd9] text-[#7b432a] hover:bg-[#e8dcc8] font-bold text-sm items-center justify-center">
+                ✕
+            </button>
+
+            <div class="text-center mb-4">
+                <span class="inline-block text-[11px] font-bold bg-[#f4ebd9] text-[#7b432a] px-3 py-1 rounded-full mb-2">
+                    오늘, 경주 프로필 설정
+                </span>
+                <h3 id="nicknameModalTitle" class="text-lg font-bold text-[#2c2522]">
+                    사용할 닉네임을 정해주세요
+                </h3>
+                <p class="text-xs text-[#6b5b4d] mt-1 leading-relaxed">
+                    본명 대신 게시판과 매장 후기에 표시될 고유 닉네임입니다.<br>
+                    (2~12자, 한글·영문·숫자만 가능 / 중복 불가)
+                </p>
+            </div>
+
+            <form id="nicknameSetupForm" class="space-y-3">
+                <div>
+                    <input type="text" id="nicknameInput" maxlength="12" required autocomplete="off"
+                        placeholder="예: 첨성대산책러, 황리단길단골"
+                        class="w-full bg-white border border-[#d6cfc5] focus:border-[#7b432a] rounded-xl px-4 py-3 text-sm font-medium text-[#2c2522] focus:outline-none">
+                    <p id="nicknameErrorText" class="hidden text-xs text-rose-600 font-semibold mt-1.5 pl-1"></p>
+                </div>
+
+                <button type="submit" id="nicknameSaveBtn"
+                    class="w-full bg-[#7b432a] hover:bg-[#633420] text-white font-bold text-sm py-3 rounded-xl shadow-xs transition">
+                    이 닉네임으로 시작하기
+                </button>
+            </form>
         </div>
     </div>
 
@@ -205,17 +244,167 @@
         let activePostId = null;
         let currentUser = null;
         let isAdmin = false;
+        let userNickname = '';
+        let isMandatoryNicknameSetup = false;
 
         const esc = (s = '') =>
             String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        // ==================== 카카오 로그인 / 세션 관리 ====================
-        function getUserDisplayName(user) {
-            if (!user) return '';
-            const meta = user.user_metadata || {};
-            return meta.name || meta.full_name || meta.nickname || meta.preferred_username || (user.email ? user.email.split('@')[0] : '경주여행자');
+        // ==================== 고유 닉네임 검증 & 설정 모달 ====================
+        const BANNED_NICKNAME_WORDS = [
+            '시발', '씨발', '시팔', '씨팔', '시바', '씨바', '시벌', '씨벌', '시불', '씨불',
+            '시발놈', '시발롬', '씨발놈', '씨발롬', '시발년', '씨발년', '슈발', '슈벌',
+            'ㅅㅂ', 'ㅆㅂ', 'ㅅㅃ', 'ㅆㅃ', 'ㅅㅍ', 'ㅆㅍ',
+            '병신', '븅신', '빙신', '병딱', 'ㅂㅅ', 'ㅃㅅ',
+            '지랄', 'ㅈㄹ', '찌랄',
+            '개새끼', '개새기', '개색기', '개색히', '개세끼', '새끼', '색기', '쉐리', 'ㄱㅅㄲ',
+            '존나', '졸라', '존맛', 'ㅈㄴ', 'ㅉㄴ',
+            '미친놈', '미친년', '미친새끼', 'ㅁㅊ',
+            '닥쳐', '꺼져', '뒤져', '디져', '뒈져', '죽어', '자살',
+            '호로', '후레', '쌍놈', '쌍년', '잡놈', '잡년', '걸레', '창녀', '창남', '화냥년',
+            '엿먹어', '뻐큐', 'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cunt',
+            '느금마', '느금', 'ㄴㄱㅁ', '애미', '애비', '니미', '니엄마', '니애미', '엠창', 'ㅇㅊ',
+            '보지', '자지', '섹스', '야동', '자위', '딸딸이', '강간', '성폭행', '성노예', 'porn', 'sex',
+            '한남', '한녀', '김치녀', '된장녀', '맘충', '틀딱', '급식충', '장애인', '병자', '애자',
+            '일베', '메갈', '워마드', '노무현', '운지', '홍어', '통구이', '짱깨', '쪽바리', '깜둥이',
+            '관리자', '운영자', '운영진', '어드민', 'admin', 'administrator', 'master', 'system', '오늘경주', '공식계정'
+        ];
+
+        function checkNicknameValid(raw) {
+            const trimmed = (raw || '').trim();
+            if (trimmed.length < 2 || trimmed.length > 12) {
+                return '닉네임은 2자 이상 12자 이하로 입력해 주세요.';
+            }
+            if (!/^[가-힣a-zA-Z0-9]+$/.test(trimmed)) {
+                return '한글, 영문, 숫자만 사용할 수 있습니다. (공백·특수문자·자음만 사용 불가)';
+            }
+            const lower = trimmed.toLowerCase();
+            const koreanOnly = lower.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+            const alphaOnly = lower.replace(/[^a-z]/g, '');
+
+            for (const bad of BANNED_NICKNAME_WORDS) {
+                if (lower.includes(bad) || (koreanOnly && koreanOnly.includes(bad)) || (alphaOnly && alphaOnly.includes(bad))) {
+                    return '부적절하거나 사칭 우려가 있는 단어는 닉네임으로 사용할 수 없습니다.';
+                }
+            }
+            return '';
         }
 
+        function getUserDisplayName(user) {
+            if (!user) return '';
+            if (isAdmin) return '관리자';
+            return userNickname || '경주여행자';
+        }
+
+        async function syncUserProfile(user) {
+            if (!user) {
+                userNickname = '';
+                updateAuthUI();
+                return;
+            }
+            if (isAdmin) {
+                userNickname = '관리자';
+                updateAuthUI();
+                return;
+            }
+            const { data } = await sb
+                .from('profiles')
+                .select('nickname')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (data?.nickname) {
+                userNickname = data.nickname;
+            } else {
+                openNicknameModal(true);
+            }
+            updateAuthUI();
+        }
+
+        window.openNicknameModal = (mandatory = false) => {
+            isMandatoryNicknameSetup = mandatory;
+            const modal = document.getElementById('nicknameSetupModal');
+            const closeBtn = document.getElementById('nicknameCloseBtn');
+            const titleEl = document.getElementById('nicknameModalTitle');
+            const saveBtn = document.getElementById('nicknameSaveBtn');
+            const inputEl = document.getElementById('nicknameInput');
+            const errEl = document.getElementById('nicknameErrorText');
+
+            errEl.classList.add('hidden');
+            inputEl.value = mandatory ? '' : (userNickname || '');
+            titleEl.textContent = mandatory ? '반가워요! 사용할 닉네임을 정해주세요' : '새 닉네임으로 변경하기';
+            saveBtn.textContent = mandatory ? '이 닉네임으로 시작하기' : '닉네임 변경 완료';
+
+            if (mandatory) {
+                closeBtn.classList.add('hidden');
+                closeBtn.classList.remove('flex');
+            } else {
+                closeBtn.classList.remove('hidden');
+                closeBtn.classList.add('flex');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => inputEl.focus(), 50);
+        };
+
+        window.closeNicknameModal = () => {
+            if (isMandatoryNicknameSetup) return;
+            const modal = document.getElementById('nicknameSetupModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('nicknameSetupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const inputEl = document.getElementById('nicknameInput');
+            const errEl = document.getElementById('nicknameErrorText');
+            const saveBtn = document.getElementById('nicknameSaveBtn');
+            const trimmed = inputEl.value.trim();
+
+            const invalidMsg = checkNicknameValid(trimmed);
+            if (invalidMsg) {
+                errEl.textContent = invalidMsg;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            saveBtn.disabled = true;
+            errEl.classList.add('hidden');
+
+            try {
+                const { error } = await sb
+                    .from('profiles')
+                    .upsert({
+                        id: currentUser.id,
+                        nickname: trimmed,
+                        updated_at: new Date().toISOString()
+                    });
+
+                if (error) {
+                    if (error.code === '23505') {
+                        errEl.textContent = `'${trimmed}'은(는) 이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.`;
+                    } else if ((error.message || '').includes('NICKNAME_BANNED')) {
+                        errEl.textContent = '사용할 수 없는 금칙어가 포함되어 있습니다.';
+                    } else {
+                        errEl.textContent = '저장 중 오류가 발생했습니다: ' + error.message;
+                    }
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                userNickname = trimmed;
+                isMandatoryNicknameSetup = false;
+                closeNicknameModal();
+                updateAuthUI();
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        // ==================== 카카오 로그인 / 세션 관리 ====================
         function isKakaoUser(user) {
             if (!user) return false;
             const provider = user.app_metadata?.provider;
@@ -248,6 +437,7 @@
             await sb.auth.signOut();
             currentUser = null;
             isAdmin = false;
+            userNickname = '';
             updateAuthUI();
         };
 
@@ -256,6 +446,9 @@
             const commentPrompt = document.getElementById('commentLoginPrompt');
             const commentForm = document.getElementById('commentForm');
             const commentAuthorLabel = document.getElementById('commentAuthorLabel');
+            const postNicknameInput = document.getElementById('postNickname');
+            const writeChangeNickBtn = document.getElementById('writeChangeNickBtn');
+            const commentChangeNickBtn = document.getElementById('commentChangeNickBtn');
 
             if (adminBadge) {
                 adminBadge.classList.toggle('hidden', !isAdmin);
@@ -265,17 +458,20 @@
                 const name = getUserDisplayName(currentUser);
                 commentPrompt.classList.add('hidden');
                 commentForm.classList.remove('hidden');
-                commentAuthorLabel.textContent = name;
+                if (commentAuthorLabel) commentAuthorLabel.textContent = name;
+                if (postNicknameInput) postNicknameInput.value = name;
+                if (writeChangeNickBtn) writeChangeNickBtn.classList.toggle('hidden', isAdmin);
+                if (commentChangeNickBtn) commentChangeNickBtn.classList.toggle('hidden', isAdmin);
             } else {
                 commentPrompt.classList.remove('hidden');
                 commentForm.classList.add('hidden');
             }
         }
 
-        sb.auth.onAuthStateChange((_event, session) => {
+        sb.auth.onAuthStateChange(async (_event, session) => {
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
+            await syncUserProfile(currentUser);
         });
 
         // 이미지 자동 압축 함수
@@ -445,12 +641,16 @@
             m.classList.remove('flex');
         };
 
-        // 글쓰기 모달 (카카오 로그인 필수 체크)
+        // 글쓰기 모달 (카카오 로그인 + 닉네임 설정 체크)
         window.openWriteModal = () => {
             if (!currentUser) {
                 const lm = document.getElementById('loginRequiredModal');
                 lm.classList.remove('hidden');
                 lm.classList.add('flex');
+                return;
+            }
+            if (!isAdmin && !userNickname) {
+                openNicknameModal(true);
                 return;
             }
             document.getElementById('postNickname').value = getUserDisplayName(currentUser);
@@ -469,6 +669,10 @@
             e.preventDefault();
             if (!currentUser) {
                 alert('카카오톡 로그인 후 글을 작성하실 수 있습니다.');
+                return;
+            }
+            if (!isAdmin && !userNickname) {
+                openNicknameModal(true);
                 return;
             }
 
@@ -620,6 +824,10 @@
                 alert('카카오톡 로그인 후 댓글을 작성하실 수 있습니다.');
                 return;
             }
+            if (!isAdmin && !userNickname) {
+                openNicknameModal(true);
+                return;
+            }
 
             const btn = document.getElementById('commentSubmitBtn');
             btn.disabled = true;
@@ -731,7 +939,7 @@
             const { data: { session } } = await sb.auth.getSession();
             currentUser = session?.user || null;
             isAdmin = Boolean(currentUser && !isKakaoUser(currentUser) && currentUser.email);
-            updateAuthUI();
+            await syncUserProfile(currentUser);
             await loadPosts();
 
             const returnPostId = sessionStorage.getItem('tg_board_return_post_id');
