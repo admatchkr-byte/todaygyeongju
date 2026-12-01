@@ -121,7 +121,7 @@
                 <button type="button" onclick="closeStoreDetail()" class="inline-flex items-center gap-1 text-white/95 hover:text-white pr-3">
                     <span class="text-xl leading-none">‹</span>
                 </button>
-                <h2 id="detailHeaderTitle" class="text-sm md:text-base font-bold truncate px-2"> 매장명</h2>
+                <h2 id="detailHeaderTitle" class="text-sm md:text-base font-bold truncate px-2">매장명</h2>
                 <div class="w-6"></div>
             </div>
         </header>
@@ -726,7 +726,7 @@
                                 </span>
                             </div>
                             <div class="p-3.5 text-center">
-                                <h3 class="font-bold text-sm text-[#2c2522] truncate">[${esc(areaName)}] ${esc(cp.store_name)}</h3>
+                                <h3 class="font-bold text-sm text-[#2c2522] truncate">${esc(cp.store_name)}</h3>
                                 <p class="text-xs font-bold text-[#7b432a] mt-1 truncate">${esc(cp.discount_info)}</p>
                             </div>
                         </article>
@@ -743,7 +743,6 @@
             }
 
             listEl.innerHTML = list.map(cp => {
-                const areaName = cp.area || '황리단길';
                 const catName = cp.category || '맛집';
                 const hasLimit = cp.total_quantity !== null && cp.total_quantity !== undefined;
                 const total = hasLimit ? Number(cp.total_quantity) : null;
@@ -776,7 +775,7 @@
 
                         <div class="flex-1 min-w-0">
                             <h3 class="font-bold text-sm md:text-base text-[#2c2522] truncate">
-                                [${esc(areaName)}] ${esc(cp.store_name)}
+                                ${esc(cp.store_name)}
                             </h3>
                             <p class="text-xs md:text-sm font-bold text-[#7b432a] mt-0.5 truncate">
                                 ${esc(cp.discount_info)}
@@ -819,7 +818,7 @@
             const validText = cp.valid_until ? `${cp.valid_until.replace(/-/g, '.')}까지` : '상시 사용 가능';
             const noticeText = cp.notice || cp.description || `- ${cp.discount_info}\n* 타 쿠폰 및 혜택 중복 사용 불가\n* 결제 전 직원에게 쿠폰 이미지를 보여주세요.`;
 
-            document.getElementById('detailHeaderTitle').textContent = `[${areaName}] ${cp.store_name}`;
+            document.getElementById('detailHeaderTitle').textContent = cp.store_name;
             const callBtn = document.getElementById('bottomCallBtn');
             if (cp.phone) {
                 callBtn.href = `tel:${cp.phone.replace(/[^0-9+]/g, '')}`;
@@ -857,7 +856,7 @@
                                     <span class="inline-block text-[10px] font-bold text-[#7b432a] bg-white border border-[#e3d0b9] px-2 py-0.5 rounded-full mb-1">
                                         TODAY GYEONGJU COUPON
                                     </span>
-                                    <h3 class="text-base md:text-lg font-bold text-[#2c2522] truncate">[${esc(areaName)}] ${esc(cp.store_name)}</h3>
+                                    <h3 class="text-base md:text-lg font-bold text-[#2c2522] truncate">${esc(cp.store_name)}</h3>
                                     <p class="text-lg md:text-xl font-extrabold text-[#7b432a] mt-0.5">${esc(cp.discount_info)}</p>
                                 </div>
                                 <div class="text-right shrink-0 text-[11px] text-[#6b5b4d]">
