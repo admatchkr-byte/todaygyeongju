@@ -21,6 +21,122 @@
         .font-batang { font-family: 'Gowun Batang', serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* VISIT JEJU 스타일 히어로 자동 슬라이더 */
+        .hero-slides {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .hero-slide {
+            position: relative;
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+        }
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .hero-slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.16) 55%, rgba(20, 15, 12, 0.04) 100%);
+        }
+        .hero-caption {
+            position: absolute;
+            left: 24px;
+            right: 24px;
+            bottom: 20px;
+            z-index: 2;
+            color: #ffffff;
+        }
+        .hero-counter {
+            display: inline-block;
+            background: rgba(20, 15, 12, 0.58);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 99px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .hero-progress-wrap {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.28);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .hero-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #ffffff;
+        }
+        .hero-caption-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .hero-title {
+            margin: 0 0 2px;
+            font-size: clamp(16px, 2.4vw, 24px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+        .hero-sub {
+            margin: 0;
+            font-size: clamp(11px, 1.4vw, 14px);
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        .hero-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(20, 15, 12, 0.36);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .hero-nav-btn:hover { background: rgba(20, 15, 12, 0.68); }
+        .hero-prev { left: 12px; }
+        .hero-next { right: 12px; }
+        .hero-play-btn {
+            z-index: 3;
+            background: rgba(20, 15, 12, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            border-radius: 99px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        @media (max-width: 640px) {
+            .hero-caption { left: 14px; right: 14px; bottom: 12px; }
+            .hero-counter { margin-bottom: 6px; font-size: 10px; }
+            .hero-progress-wrap { margin-bottom: 7px; }
+            .hero-nav-btn { width: 28px; height: 28px; font-size: 15px; }
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -65,16 +181,78 @@
                 <span class="text-[#d6c7b4]">·</span>
                 <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
             </div>
+        </div>
     </header>
 
     <main class="flex-grow">
 
-        <!-- 1. 히어로 배너 (중복 글자 제거 · 일러스트와 영상 본연의 감성 강조) -->
+        <!-- 1. 히어로 배너 (VISIT JEJU 스타일 5초 자동 슬라이더) -->
         <section class="max-w-6xl mx-auto px-4 pt-3.5 md:pt-5">
-            <div class="relative h-[165px] md:h-[280px] rounded-2xl overflow-hidden border border-[#e6d5c3] shadow-xs bg-[#f4ebd9]">
-                <video autoplay muted loop playsinline class="w-full h-full object-cover object-[50%_22%]">
-                    <source src="hero.mp4" type="video/mp4">
-                </video>
+            <div id="hero-slider" class="relative h-[185px] md:h-[300px] rounded-2xl overflow-hidden border border-[#e6d5c3] shadow-xs bg-[#2c2522]">
+                <div id="hero-slides" class="hero-slides">
+                    <div class="hero-slide">
+                        <img src="hero_1.jpg" alt="경주 불국사 가을 단풍" />
+                        <div class="hero-caption">
+                            <span class="hero-counter">1 / 4</span>
+                            <div class="hero-progress-wrap"><div class="hero-progress-bar"></div></div>
+                            <div class="hero-caption-row">
+                                <div>
+                                    <h2 class="hero-title font-batang">붉게 물든 천년의 가을, 불국사 🍁</h2>
+                                    <p class="hero-sub">고즈넉한 처마와 오색 단풍이 어우러지는 경주의 대표 산책길</p>
+                                </div>
+                                <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-slide">
+                        <img src="hero_2.jpg" alt="경주 대릉원 가을 은행나무" />
+                        <div class="hero-caption">
+                            <span class="hero-counter">2 / 4</span>
+                            <div class="hero-progress-wrap"><div class="hero-progress-bar"></div></div>
+                            <div class="hero-caption-row">
+                                <div>
+                                    <h2 class="hero-title font-batang">황금빛 은행나무 아래, 대릉원 🍂</h2>
+                                    <p class="hero-sub">능선 사이로 스며드는 늦오후의 따뜻한 가을 햇살</p>
+                                </div>
+                                <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-slide">
+                        <img src="hero_3.jpg" alt="경주 동궁과 월지 가을 야경" />
+                        <div class="hero-caption">
+                            <span class="hero-counter">3 / 4</span>
+                            <div class="hero-progress-wrap"><div class="hero-progress-bar"></div></div>
+                            <div class="hero-caption-row">
+                                <div>
+                                    <h2 class="hero-title font-batang">오늘의 엔딩은 동궁과 월지 야경 🌙</h2>
+                                    <p class="hero-sub">연못 위에 고요히 비치는 신라의 밤과 가을빛 누각</p>
+                                </div>
+                                <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-slide">
+                        <img src="hero_4.jpg" alt="경주 첨성대 가을 핑크뮬리" />
+                        <div class="hero-caption">
+                            <span class="hero-counter">4 / 4</span>
+                            <div class="hero-progress-wrap"><div class="hero-progress-bar"></div></div>
+                            <div class="hero-caption-row">
+                                <div>
+                                    <h2 class="hero-title font-batang">분홍빛 물결이 감싸는 첨성대 🌾</h2>
+                                    <p class="hero-sub">핑크뮬리와 황금 억새가 함께 피어나는 가을 인생샷 명소</p>
+                                </div>
+                                <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="hero-nav-btn hero-prev" onclick="moveHeroSlide(-1)" aria-label="이전 슬라이드">‹</button>
+                <button type="button" class="hero-nav-btn hero-next" onclick="moveHeroSlide(1)" aria-label="다음 슬라이드">›</button>
             </div>
         </section>
 
@@ -274,6 +452,82 @@
             <p class="text-[11px] text-gray-400">© 2026 Today Gyeongju. All rights reserved.</p>
         </div>
     </footer>
+
+    <!-- 0. 상단 히어로 5초 자동 슬라이드 스크립트 -->
+    <script>
+        (function initHeroSlider() {
+            const slidesWrap = document.getElementById('hero-slides');
+            if (!slidesWrap) return;
+            const slides = slidesWrap.querySelectorAll('.hero-slide');
+            const total = slides.length;
+            let current = 0;
+            let isPlaying = true;
+            let timer = null;
+            const INTERVAL = 5000;
+
+            function animateProgress(index) {
+                slides.forEach((sl, i) => {
+                    const bar = sl.querySelector('.hero-progress-bar');
+                    if (!bar) return;
+                    bar.style.transition = 'none';
+                    bar.style.width = '0%';
+                    if (i === index && isPlaying) {
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                bar.style.transition = `width ${INTERVAL}ms linear`;
+                                bar.style.width = '100%';
+                            });
+                        });
+                    }
+                });
+            }
+
+            function goToSlide(idx) {
+                current = (idx + total) % total;
+                slidesWrap.style.transform = `translateX(-${current * 100}%)`;
+                animateProgress(current);
+            }
+
+            function startTimer() {
+                clearInterval(timer);
+                if (!isPlaying) return;
+                animateProgress(current);
+                timer = setInterval(() => goToSlide(current + 1), INTERVAL);
+            }
+
+            window.moveHeroSlide = (dir) => {
+                goToSlide(current + dir);
+                if (isPlaying) startTimer();
+            };
+
+            window.toggleHeroAuto = () => {
+                isPlaying = !isPlaying;
+                document.querySelectorAll('.hero-play-btn').forEach(btn => {
+                    btn.textContent = isPlaying ? '❚❚' : '▶';
+                });
+                if (isPlaying) {
+                    startTimer();
+                } else {
+                    clearInterval(timer);
+                    const activeBar = slides[current]?.querySelector('.hero-progress-bar');
+                    if (activeBar) {
+                        const computedWidth = getComputedStyle(activeBar).width;
+                        activeBar.style.transition = 'none';
+                        activeBar.style.width = computedWidth;
+                    }
+                }
+            };
+
+            let startX = 0;
+            slidesWrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+            slidesWrap.addEventListener('touchend', e => {
+                const diff = e.changedTouches[0].clientX - startX;
+                if (Math.abs(diff) > 40) moveHeroSlide(diff < 0 ? 1 : -1);
+            }, { passive: true });
+
+            startTimer();
+        })();
+    </script>
 
     <!-- 1. 날씨 위젯 스크립트 -->
     <script>
