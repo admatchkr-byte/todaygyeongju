@@ -619,17 +619,19 @@
     });
 
     // ==================== 인증 ====================
+    const ADMIN_EMAIL = '여기에_실제_관리자이메일@example.com'; // ← 본인 관리자 이메일로 변경
+
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      const ADMIN_EMAIL = '본인의_실제_관리자이메일@gmail.com'; // ← 실제 로그인 이메일로 변경
+      const userEmail = (session?.user?.email || '').trim().toLowerCase();
+      const loggedIn = Boolean(userEmail && userEmail === ADMIN_EMAIL.trim().toLowerCase());
 
-async function checkAuth() {
-  const { data: { session } } = await sb.auth.getSession();
-  const loggedIn = Boolean(
-    session?.user?.email &&
-    session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-  );
- 
+      if (session && !loggedIn) {
+        document.getElementById('login-msg').textContent =
+          `관리자 권한이 없는 계정(${session.user.email})입니다. ADMIN_EMAIL 설정을 확인해 주세요.`;
+        await sb.auth.signOut();
+      }
+
       if (loggedIn) {
         localStorage.setItem('tg_ignore_visit', '1');
       }
