@@ -1102,11 +1102,9 @@
         })();
     </script>
 
-   <!-- 3. 다국어 번역 엔진 연동 (모바일 · PC 완벽 호환) -->
-    <div id="google_translate_element" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;"></div>
+   <!-- 3. 다국어 번역 엔진 연동 (모바일 Safari · Chrome · 인앱 브라우저 완벽 대응) -->
+    <div id="google_translate_element" style="position:fixed; bottom:0; right:0; width:10px; height:10px; opacity:0.01; pointer-events:none; z-index:-1;"></div>
     <script>
-        let gTranslateLoaded = false;
-
         function setGoogTransCookie(langCode) {
             const host = location.hostname;
             const parts = host.split('.');
@@ -1125,43 +1123,13 @@
             });
         }
 
-        function applyGoogleTranslate(langCode, label) {
-            const selectEl = document.querySelector('.goog-te-combo');
-            if (!selectEl) return false;
-            selectEl.value = langCode;
-            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-            const lbl = document.getElementById('currentLangLabel');
-            if (lbl && label) lbl.textContent = label;
-            return true;
-        }
-
-        function loadGoogleTranslateScript(callback) {
-            if (gTranslateLoaded) {
-                if (callback) callback();
-                return;
-            }
-            gTranslateLoaded = true;
-            window.googleTranslateElementInit = function () {
-                new google.translate.TranslateElement({
-                    pageLanguage: 'ko',
-                    includedLanguages: 'ko,en,ja,zh-CN',
-                    autoDisplay: false
-                }, 'google_translate_element');
-
-                let tries = 0;
-                const waitCombo = setInterval(() => {
-                    tries++;
-                    if (document.querySelector('.goog-te-combo') || tries > 35) {
-                        clearInterval(waitCombo);
-                        if (callback) callback();
-                    }
-                }, 100);
-            };
-
-            const s = document.createElement('script');
-            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-            s.async = true;
-            document.body.appendChild(s);
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ko',
+                includedLanguages: 'ko,en,ja,zh-CN',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
         }
 
         window.toggleLangMenu = (e) => {
@@ -1187,19 +1155,9 @@
                 return;
             }
 
+            // 모바일 브라우저는 쿠키 기록 후 리로드해야 구글 번역기가 첫 진입 시 100% 번역 실행
             setGoogTransCookie(langCode);
-            const lbl = document.getElementById('currentLangLabel');
-            if (lbl) lbl.textContent = label;
-
-            if (!applyGoogleTranslate(langCode, label)) {
-                loadGoogleTranslateScript(() => {
-                    const applied = applyGoogleTranslate(langCode, label);
-                    if (!applied) {
-                        // 모바일 네트워크 지연 등으로 콤보박스 미생성 시 쿠키 기반 새로고침 폴백
-                        location.reload();
-                    }
-                });
-            }
+            location.reload();
         };
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1216,8 +1174,9 @@
                 if (lbl) lbl.textContent = savedLabel;
             }
             setGoogTransCookie(savedLang);
-            loadGoogleTranslateScript(() => applyGoogleTranslate(savedLang, savedLabel));
         });
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     </script>
 </body>
 </html>
