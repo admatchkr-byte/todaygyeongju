@@ -219,14 +219,13 @@
             </nav>
 
             <!-- 오른쪽: 경주 기온 + 방문자 수 + 다국어 선택 버튼 -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <div class="flex items-center gap-1.5 text-[10px] md:text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-2.5 py-1 rounded-full whitespace-nowrap">
-                    <span>경주 <strong id="temp-text" class="text-[#8c4a32] font-bold">-</strong></span>
-                    <span class="text-[#d6c7b4]">·</span>
-                    <span>전체 <strong id="total-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
-                    <span class="text-[#d6c7b4]">·</span>
-                    <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
-                </div>
+            <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] md:text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-2.5 py-1 rounded-2xl">
+    <span>경주 <strong id="temp-text" class="text-[#8c4a32] font-bold">-</strong></span>
+    <span class="text-[#d6c7b4]">·</span>
+    <span>전체 <strong id="total-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+    <span class="text-[#d6c7b4]">·</span>
+    <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+</div>
 
                 <!-- 다국어 선택 드롭다운 (한국어 · English · 日本語 · 中文) -->
                 <div class="relative notranslate z-[999]" id="langMenuWrap">
@@ -387,25 +386,25 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                     </svg>
-                    <span class="text-[11px] md:text-xs font-bold whitespace-nowrap tracking-tight">실시간 채팅</span>
+                   <span class="text-[11px] md:text-xs font-bold text-center leading-tight line-clamp-2 tracking-tight">실시간 채팅</span>
                 </a>
                 <a href="board.html" class="flex flex-col items-center justify-center gap-1.5 py-3 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
                     <svg class="w-5 h-5 text-[#8c4a32]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
                     </svg>
-                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">자유게시판</span>
+                    <span class="text-[11px] md:text-xs font-bold text-center leading-tight line-clamp-2 tracking-tight">자유게시판</span>
                 </a>
                 <a href="traffic.html" class="flex flex-col items-center justify-center gap-1.5 py-3 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
                     <svg class="w-5 h-5 text-[#8c4a32]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
                     </svg>
-                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">주차·교통</span>
+                    <span class="text-[11px] md:text-xs font-bold text-center leading-tight line-clamp-2 tracking-tight">주차·교통</span>
                 </a>
                 <a href="guides.html" class="flex flex-col items-center justify-center gap-1.5 py-3 px-1 rounded-xl bg-white border border-[#e6d5c3] text-[#2c2522] hover:bg-[#f4ebd9] transition">
                     <svg class="w-5 h-5 text-[#8c4a32]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>
                     </svg>
-                    <span class="text-[11px] md:text-xs font-semibold whitespace-nowrap tracking-tight">추천 코스</span>
+                    <span class="text-[11px] md:text-xs font-bold text-center leading-tight line-clamp-2 tracking-tight">추천 코스</span>
                 </a>
             </div>
         </div>
