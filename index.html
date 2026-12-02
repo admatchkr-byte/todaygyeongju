@@ -144,6 +144,39 @@
             .hero-progress-wrap { margin-bottom: 7px; gap: 4px; }
             .hero-nav-btn { width: 28px; height: 28px; font-size: 15px; }
         }
+
+        /* 비짓제주 스타일: 지금 즐기는 축제와 행사 2초 자동 슬라이더 */
+        .ev-carousel-viewport {
+            overflow: hidden;
+            width: 100%;
+        }
+        .ev-carousel-track {
+            display: flex;
+            gap: 16px;
+            transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+            will-change: transform;
+        }
+        .ev-poster-card {
+            flex: 0 0 calc((100% - 48px) / 4);
+            min-width: 0;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .ev-poster-card:hover .ev-poster-img {
+            transform: scale(1.04);
+        }
+        .ev-poster-img {
+            transition: transform 0.4s ease;
+        }
+        @media (max-width: 1024px) {
+            .ev-poster-card { flex: 0 0 calc((100% - 32px) / 3); }
+        }
+        @media (max-width: 640px) {
+            .ev-carousel-track { gap: 12px; }
+            .ev-poster-card { flex: 0 0 64%; }
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -209,7 +242,7 @@
                             </div>
                             <div class="hero-caption-row">
                                 <div>
-                                    <h2 class="hero-title font-batang">붉게 물든 천년의 가을, 불국사 </h2>
+                                    <h2 class="hero-title font-batang">붉게 물든 천년의 가을, 불국사 🍁</h2>
                                     <p class="hero-sub">고즈넉한 처마와 오색 단풍이 어우러지는 경주의 대표 산책길</p>
                                 </div>
                                 <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
@@ -229,7 +262,7 @@
                             </div>
                             <div class="hero-caption-row">
                                 <div>
-                                    <h2 class="hero-title font-batang">황금빛 은행나무 아래, 대릉원 </h2>
+                                    <h2 class="hero-title font-batang">황금빛 은행나무 아래, 대릉원 🍂</h2>
                                     <p class="hero-sub">능선 사이로 스며드는 늦오후의 따뜻한 가을 햇살</p>
                                 </div>
                                 <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
@@ -249,7 +282,7 @@
                             </div>
                             <div class="hero-caption-row">
                                 <div>
-                                    <h2 class="hero-title font-batang">오늘의 엔딩은 동궁과 월지 야경 </h2>
+                                    <h2 class="hero-title font-batang">오늘의 엔딩은 동궁과 월지 야경 🌙</h2>
                                     <p class="hero-sub">연못 위에 고요히 비치는 신라의 밤과 가을빛 누각</p>
                                 </div>
                                 <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
@@ -269,7 +302,7 @@
                             </div>
                             <div class="hero-caption-row">
                                 <div>
-                                    <h2 class="hero-title font-batang">분홍빛 물결이 감싸는 첨성대 </h2>
+                                    <h2 class="hero-title font-batang">분홍빛 물결이 감싸는 첨성대 🌾</h2>
                                     <p class="hero-sub">핑크뮬리와 황금 억새가 함께 피어나는 가을 인생샷 명소</p>
                                 </div>
                                 <button type="button" class="hero-play-btn" onclick="toggleHeroAuto()">❚❚</button>
@@ -437,19 +470,39 @@
             </div>
         </section>
 
-        <!-- 5. 오늘의 행사·축제 캘린더 -->
+        <!-- 5. 지금 즐기는 축제와 행사 (비짓제주 스타일 4열 포스터 + 2초 자동 슬라이드) -->
         <section id="events" class="max-w-6xl mx-auto px-4 mb-12">
-            <div class="flex justify-between items-end mb-6">
-                <div>
-                    <span class="text-xs font-semibold text-[#8c4a32] tracking-wider uppercase">DAILY EVENTS</span>
-                    <h2 class="text-xl md:text-2xl font-bold font-batang mt-1">오늘 경주에서 열리는 행사</h2>
+            <div class="flex items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-xl md:text-2xl font-bold font-batang text-[#2c2522]">
+                        지금 즐기는 축제와 행사
+                    </h2>
+                    <button type="button" id="evAutoToggleBtn" onclick="toggleEventCarousel()" aria-label="자동 재생 일시정지"
+                        class="w-7 h-7 rounded-full border border-[#d6c7b4] bg-white hover:bg-[#f4ebd9] text-[#5c534e] text-[10px] font-bold flex items-center justify-center transition">
+                        ❚❚
+                    </button>
                 </div>
-                <a href="events.html" class="text-xs md:text-sm text-[#6b5b4d] hover:text-[#8c4a32] font-medium">전체 일정 보기 &rarr;</a>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="stepEventCarousel(-1)" aria-label="이전 행사"
+                        class="w-8 h-8 rounded-full border border-[#e6d5c3] bg-white hover:bg-[#f4ebd9] text-[#2c2522] text-sm font-bold flex items-center justify-center transition">
+                        ‹
+                    </button>
+                    <button type="button" onclick="stepEventCarousel(1)" aria-label="다음 행사"
+                        class="w-8 h-8 rounded-full border border-[#e6d5c3] bg-white hover:bg-[#f4ebd9] text-[#2c2522] text-sm font-bold flex items-center justify-center transition">
+                        ›
+                    </button>
+                    <a href="events.html" class="ml-1 text-xs md:text-sm text-[#6b5b4d] hover:text-[#8c4a32] font-semibold whitespace-nowrap">
+                        더보기 &rarr;
+                    </a>
+                </div>
             </div>
-            
-            <div id="events-container" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="col-span-1 md:col-span-3 text-center py-10 text-gray-500 text-sm">
-                    실시간 행사 정보를 불러오는 중입니다...
+
+            <div class="ev-carousel-viewport" id="evCarouselViewport">
+                <div id="events-container" class="ev-carousel-track">
+                    <div class="w-full text-center py-12 text-gray-500 text-sm bg-white border border-dashed border-[#e6d5c3] rounded-2xl">
+                        실시간 행사 정보를 불러오는 중입니다...
+                    </div>
                 </div>
             </div>
         </section>
@@ -611,6 +664,73 @@
                 return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             }
 
+            // ==================== 지금 즐기는 축제와 행사 (2초 자동 슬라이드) ====================
+            let evAutoTimer = null;
+            let evAutoPlaying = true;
+            let evCurrentIdx = 0;
+            let evTotalCards = 0;
+
+            function getEventStatusBadge(startDate, endDate, today) {
+                if (startDate && today < startDate) {
+                    const diffDays = Math.ceil((new Date(startDate) - new Date(today)) / (1000 * 60 * 60 * 24));
+                    return { label: `D-${diffDays}`, cls: 'bg-[#8c4a32] text-white' };
+                }
+                if (endDate && today > endDate) {
+                    return { label: '종료', cls: 'bg-gray-600/90 text-white' };
+                }
+                return { label: '진행중', cls: 'bg-[#2c2522]/85 text-white' };
+            }
+
+            function updateEventTrackPosition(animate = true) {
+                const track = document.getElementById('events-container');
+                if (!track) return;
+                const firstCard = track.querySelector('.ev-poster-card');
+                if (!firstCard) return;
+
+                const gap = window.innerWidth <= 640 ? 12 : 16;
+                const stepPx = firstCard.offsetWidth + gap;
+                track.style.transition = animate ? 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)' : 'none';
+                track.style.transform = `translateX(-${evCurrentIdx * stepPx}px)`;
+            }
+
+            window.stepEventCarousel = (dir = 1) => {
+                if (evTotalCards <= 1) return;
+                const track = document.getElementById('events-container');
+                if (!track) return;
+
+                evCurrentIdx += dir;
+                if (evCurrentIdx < 0) {
+                    evCurrentIdx = evTotalCards - 1;
+                    updateEventTrackPosition(true);
+                    return;
+                }
+
+                updateEventTrackPosition(true);
+
+                if (evCurrentIdx >= evTotalCards) {
+                    setTimeout(() => {
+                        evCurrentIdx = 0;
+                        updateEventTrackPosition(false);
+                    }, 560);
+                }
+            };
+
+            function startEventCarouselTimer() {
+                clearInterval(evAutoTimer);
+                if (!evAutoPlaying || evTotalCards <= 1) return;
+                evAutoTimer = setInterval(() => {
+                    window.stepEventCarousel(1);
+                }, 2000);
+            }
+
+            window.toggleEventCarousel = () => {
+                evAutoPlaying = !evAutoPlaying;
+                const btn = document.getElementById('evAutoToggleBtn');
+                if (btn) btn.textContent = evAutoPlaying ? '❚❚' : '▶';
+                if (evAutoPlaying) startEventCarouselTimer();
+                else clearInterval(evAutoTimer);
+            };
+
             async function fetchEvents() {
                 const container = document.getElementById('events-container');
                 if (!container) return;
@@ -625,40 +745,60 @@
                     if (error) throw error;
 
                     if (!events || events.length === 0) {
-                        container.innerHTML = '<div class="col-span-1 md:col-span-3 text-center py-10 text-gray-500 border border-dashed border-[#e6d5c3] rounded-xl bg-white text-sm">현재 예정된 행사가 없습니다.</div>';
+                        container.innerHTML = '<div class="w-full text-center py-10 text-gray-500 border border-dashed border-[#e6d5c3] rounded-2xl bg-white text-sm">현재 예정된 행사가 없습니다.</div>';
                         return;
                     }
 
-                    container.innerHTML = events.slice(0, 3).map(ev => {
+                    const today = getTodayKst();
+                    evTotalCards = events.length;
+                    evCurrentIdx = 0;
+
+                    const renderList = events.length > 1 ? [...events, ...events.slice(0, 4)] : events;
+
+                    container.innerHTML = renderList.map(ev => {
                         const safeImg = ev.image_url && /^https?:\/\//.test(ev.image_url) ? esc(ev.image_url) : '';
-                        const topMedia = safeImg
-                            ? `<img src="${safeImg}" alt="${esc(ev.title)}" class="w-full h-full object-cover">`
-                            : `<span class="font-batang font-bold text-[#8c4a32] text-base line-clamp-2 px-4 text-center">${esc(ev.title)}</span>`;
+                        const badge = getEventStatusBadge(ev.start_date, ev.end_date, today);
+                        const periodText = (ev.start_date || ev.end_date)
+                            ? `${(ev.start_date || '').replace(/-/g, '.')} ~ ${(ev.end_date || '').replace(/-/g, '.')}`
+                            : '상시 운영';
 
                         return `
-                            <div class="bg-white rounded-xl overflow-hidden border border-[#e6d5c3] hover:border-[#c9b399] transition text-left">
-                                <div class="h-40 bg-[#f4ebd9] flex items-center justify-center overflow-hidden">
-                                    ${topMedia}
+                            <a href="events.html?id=${encodeURIComponent(ev.id)}" class="ev-poster-card group">
+                                <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#f4ebd9] border border-[#e6d5c3] shadow-xs">
+                                    ${safeImg
+                                        ? `<img src="${safeImg}" loading="lazy" alt="${esc(ev.title)}" class="ev-poster-img w-full h-full object-cover">`
+                                        : `<div class="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-[#fbf6ef] to-[#efe2cf]">
+                                             <span class="text-xs font-bold text-[#8c4a32] mb-2">${esc(ev.category || '경주 행사')}</span>
+                                             <span class="font-batang font-bold text-lg text-[#2c2522] line-clamp-3">${esc(ev.title)}</span>
+                                           </div>`
+                                    }
+                                    <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs ${badge.cls}">
+                                        ${badge.label}
+                                    </span>
                                 </div>
-                                <div class="p-5">
-                                    <span class="text-[11px] bg-[#faf6f0] text-[#8c4a32] border border-[#e3d0b9] px-2.5 py-0.5 rounded-md font-semibold">${esc(ev.category || '행사')}</span>
-                                    <h3 class="font-bold text-lg mt-2 font-batang truncate text-[#2c2522]">${esc(ev.title)}</h3>
-                                    <p class="flex items-center gap-1.5 text-xs text-gray-500 mt-1.5 truncate">
-                                        <svg class="w-3.5 h-3.5 text-[#8c4a32] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                                        <span class="truncate">${esc(ev.location || '경주시 일원')}</span>
+                                <div class="pt-3 px-0.5 text-center">
+                                    <h3 class="font-bold text-sm md:text-[15px] text-[#2c2522] truncate group-hover:text-[#8c4a32] transition">
+                                        ${esc(ev.title)}
+                                    </h3>
+                                    <p class="text-xs text-[#8d7f70] mt-1 truncate">
+                                        ${esc(periodText)}
                                     </p>
-                                    <p class="flex items-center gap-1.5 text-xs text-gray-500 mt-1">
-                                        <svg class="w-3.5 h-3.5 text-[#8c4a32] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
-                                        <span>${esc(ev.start_date || '일정 미정')} ~ ${esc(ev.end_date || '')}</span>
-                                    </p>
-                                    ${ev.description ? `<p class="text-xs text-gray-600 mt-2.5 line-clamp-2 leading-relaxed">${esc(ev.description)}</p>` : ''}
                                 </div>
-                            </div>
+                            </a>
                         `;
                     }).join('');
+
+                    const viewport = document.getElementById('evCarouselViewport');
+                    if (viewport) {
+                        viewport.addEventListener('mouseenter', () => clearInterval(evAutoTimer));
+                        viewport.addEventListener('mouseleave', () => startEventCarouselTimer());
+                    }
+                    window.addEventListener('resize', () => updateEventTrackPosition(false));
+
+                    startEventCarouselTimer();
                 } catch (error) {
                     console.error('행사 불러오기 실패:', error);
-                    container.innerHTML = '<div class="col-span-1 md:col-span-3 text-center py-10 text-gray-500 text-sm">행사 정보를 불러오지 못했습니다.</div>';
+                    container.innerHTML = '<div class="w-full text-center py-10 text-gray-500 text-sm">행사 정보를 불러오지 못했습니다.</div>';
                 }
             }
 
