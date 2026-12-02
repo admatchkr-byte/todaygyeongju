@@ -6,6 +6,10 @@
   <title>오늘, 경주 - 관리자 페이지</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏯%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- 네이버 블로그 스타일 리치 텍스트 에디터 (Quill) -->
+  <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Gothic:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
   <style>
     :root {
       --bg: #faf6f0;
@@ -125,6 +129,53 @@
       font-family: monospace; font-size: 11px; background: #f3ece2;
       color: #5c4d40; padding: 3px 7px; border-radius: 6px;
     }
+
+    /* 블로그형 행사 에디터 (Quill) 스타일 */
+    .ql-toolbar.ql-snow {
+      border-color: var(--border);
+      border-radius: 8px 8px 0 0;
+      background: #faf6f0;
+    }
+    .ql-toolbar.ql-snow button {
+      margin-top: 0;
+      padding: 3px 5px;
+      background: transparent;
+      color: var(--text);
+    }
+    .ql-toolbar.ql-snow button:hover {
+      background: #eee6dc;
+    }
+    .ql-container.ql-snow {
+      border-color: var(--border);
+      border-radius: 0 0 8px 8px;
+      background: #ffffff;
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-size: 15px;
+      min-height: 360px;
+    }
+    .ql-editor {
+      min-height: 360px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .ql-editor img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin: 12px auto;
+      display: block;
+    }
+    .ql-snow .ql-picker.ql-font .ql-picker-label::before,
+    .ql-snow .ql-picker.ql-font .ql-picker-item::before { content: '기본 고딕'; }
+    .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="batang"]::before,
+    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="batang"]::before { content: '고운바탕'; font-family: 'Gowun Batang', serif; }
+    .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="serif"]::before,
+    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="serif"]::before { content: '명조체'; font-family: 'Noto Serif KR', serif; }
+    .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="nanum"]::before,
+    .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="nanum"]::before { content: '나눔고딕'; font-family: 'Nanum Gothic', sans-serif; }
+
+    .ql-font-batang { font-family: 'Gowun Batang', serif; }
+    .ql-font-serif { font-family: 'Noto Serif KR', serif; }
+    .ql-font-nanum { font-family: 'Nanum Gothic', sans-serif; }
   </style>
 </head>
 <body>
@@ -321,8 +372,10 @@
             </div>
             <label>공식 홈페이지 · 예매 링크 (선택)</label>
             <input type="url" id="ev-homepage" placeholder="https://..." />
-            <label>상세 설명</label>
-            <textarea id="ev-desc" rows="4" placeholder="행사 주요 프로그램, 관람 안내 등을 입력해 주세요"></textarea>
+            <label>상세 설명 (폰트 · 크기 · 정렬 · 본문 사진 삽입 지원)</label>
+            <div id="ev-editor-wrap">
+              <div id="ev-desc-editor"></div>
+            </div>
             <label>행사 포스터 / 사진 업로드 (권장 비율 3:4 세로형)</label>
             <input type="file" id="ev-image" accept="image/*" />
             <div id="ev-image-hint" class="hint hidden"></div>
@@ -521,6 +574,56 @@
       bus: '🚌 KTX·시내버스'
     };
 
+    // ==================== 블로그형 행사 상세 에디터 초기화 (Quill) ====================
+    const FontAttributor = Quill.import('attributors/class/font');
+    FontAttributor.whitelist = ['batang', 'serif', 'nanum'];
+    Quill.register(FontAttributor, true);
+
+    const evQuill = new Quill('#ev-desc-editor', {
+      theme: 'snow',
+      placeholder: '네이버 블로그처럼 자유롭게 작성해 주세요. 상단 툴바에서 글꼴, 크기, 정렬, 본문 사진 삽입을 할 수 있습니다.',
+      modules: {
+        toolbar: {
+          container: [
+            [{ font: ['', 'batang', 'serif', 'nanum'] }, { size: ['small', false, 'large', 'huge'] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ color: [] }, { background: [] }],
+            [{ align: [] }],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'image'],
+            ['clean']
+          ],
+          handlers: {
+            image: function () {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = 'image/*';
+              input.click();
+              input.onchange = async () => {
+                const file = input.files[0];
+                if (!file) return;
+                const msg = document.getElementById('ev-msg');
+                msg.textContent = '본문 사진 업로드 중...';
+
+                const ext = file.name.split('.').pop();
+                const fileName = `desc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                const { error: upErr } = await sb.storage.from('events').upload(fileName, file);
+                if (upErr) {
+                  msg.textContent = '본문 사진 업로드 실패: ' + upErr.message;
+                  return;
+                }
+                const { data: urlData } = sb.storage.from('events').getPublicUrl(fileName);
+                const range = evQuill.getSelection(true);
+                evQuill.insertEmbed(range.index, 'image', urlData.publicUrl);
+                evQuill.setSelection(range.index + 1);
+                msg.textContent = '';
+              };
+            }
+          }
+        }
+      }
+    });
+
     // 탭 전환
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -590,6 +693,7 @@
       editingEventId = null;
       editingEventImageUrl = '';
       document.getElementById('event-form').reset();
+      evQuill.setContents([]);
       document.getElementById('ev-form-title').textContent = '새 행사 등록';
       document.getElementById('ev-submit-btn').textContent = '행사 등록하기';
       document.getElementById('ev-cancel-btn').classList.add('hidden');
@@ -917,7 +1021,14 @@
       document.getElementById('ev-fee').value = ev.fee || '';
       document.getElementById('ev-organizer').value = ev.organizer || '';
       document.getElementById('ev-homepage').value = ev.homepage_url || '';
-      document.getElementById('ev-desc').value = ev.description || '';
+
+      const rawDesc = ev.description || '';
+      if (/<[a-z][\s\S]*>/i.test(rawDesc)) {
+        evQuill.root.innerHTML = rawDesc;
+      } else {
+        evQuill.setText(rawDesc);
+      }
+
       document.getElementById('ev-image').value = '';
 
       document.getElementById('ev-form-title').textContent = `행사 수정 (${ev.title})`;
@@ -952,6 +1063,10 @@
         imageUrl = urlData.publicUrl;
       }
 
+      const plainText = evQuill.getText().trim();
+      const hasImg = evQuill.root.querySelector('img');
+      const descHtml = (plainText || hasImg) ? evQuill.root.innerHTML : null;
+
       const payload = {
         category: document.getElementById('ev-category').value,
         title: document.getElementById('ev-title').value.trim(),
@@ -962,7 +1077,7 @@
         fee: document.getElementById('ev-fee').value.trim() || null,
         organizer: document.getElementById('ev-organizer').value.trim() || null,
         homepage_url: document.getElementById('ev-homepage').value.trim() || null,
-        description: document.getElementById('ev-desc').value.trim() || null,
+        description: descHtml,
         image_url: imageUrl
       };
 
