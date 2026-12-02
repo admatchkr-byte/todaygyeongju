@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>경주 행사 전체 일정 - 오늘, 경주</title>
+    <title>지금 즐기는 축제와 행사 - 오늘, 경주</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏯%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,223 +14,334 @@
             font-family: 'Pretendard', sans-serif;
             background-color: #faf8f5;
             color: #2c2522;
+            word-break: keep-all;
+            overflow-wrap: break-word;
         }
-        .font-batang {
-            font-family: 'Gowun Batang', serif;
-        }
+        .font-batang { font-family: 'Gowun Batang', serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+    <script>
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
-
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-    <!-- 상단 네비게이션 -->
-    <header class="bg-white/85 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <a href="index.html" class="text-xl font-bold font-batang text-[#8c4a32]">오늘, 경주</a>
-                <span class="text-xs bg-[#f4ebd9] text-[#8c4a32] px-2 py-0.5 rounded-full font-medium">행사 일정</span>
+    <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
+    <div id="eventListView">
+        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white shrink-0">
+                    <span class="text-lg leading-none">‹</span>
+                    <span>홈</span>
+                </a>
+                <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
+                <div class="w-8"></div>
             </div>
-            <a href="index.html" class="text-sm font-medium text-[#8c4a32] hover:underline">← 메인으로 돌아가기</a>
-        </div>
-    </header>
 
-    <!-- 행사 전체 리스트 -->
-    <main class="max-w-4xl mx-auto px-4 py-10 flex-grow w-full">
-        <div class="text-center mb-8">
-            <span class="text-xs font-semibold text-[#8c4a32] tracking-wider uppercase">DAILY EVENTS</span>
-            <h1 class="text-3xl font-bold font-batang mt-1 mb-2">경주에서 열리는 행사 일정</h1>
-            <p class="text-sm text-gray-600">축제부터 공연, 전시, 팝업까지 경주의 모든 일정을 확인해 보세요.</p>
-        </div>
-
-        <!-- 카테고리 필터 버튼 -->
-        <div id="categoryTabs" class="flex flex-wrap justify-center gap-2 mb-8">
-            <button type="button" data-filter="전체보기" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-[#8c4a32] text-white shadow-sm">
-                전체보기
-            </button>
-            <button type="button" data-filter="축제" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]">
-                축제
-            </button>
-            <button type="button" data-filter="공연" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]">
-                공연
-            </button>
-            <button type="button" data-filter="전시" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]">
-                전시
-            </button>
-            <button type="button" data-filter="팝업" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]">
-                팝업
-            </button>
-        </div>
-
-        <!-- 건수 안내 -->
-        <div class="flex items-center justify-between text-xs text-gray-500 mb-3 px-1">
-            <span id="eventCount">일정을 불러오는 중...</span>
-        </div>
-
-        <!-- 리스트 영역 -->
-        <div id="eventList" class="space-y-4">
-            <div class="bg-white border border-[#e8e2d8] rounded-2xl p-10 text-center text-gray-500 text-sm">
-                행사 일정을 불러오는 중입니다...
+            <!-- 상태 & 카테고리 필터 탭 -->
+            <div class="bg-white text-[#5c534e] border-b border-[#e8e2d8]">
+                <div id="eventFilterTabs" class="max-w-4xl mx-auto px-4 flex items-center gap-5 overflow-x-auto no-scrollbar text-xs md:text-sm">
+                    <button type="button" data-filter="all" class="ev-tab-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0">전체</button>
+                    <button type="button" data-filter="ongoing" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">진행중</button>
+                    <button type="button" data-filter="upcoming" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">예정 행사</button>
+                    <button type="button" data-filter="축제" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">축제</button>
+                    <button type="button" data-filter="공연" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">공연</button>
+                    <button type="button" data-filter="전시" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">전시</button>
+                    <button type="button" data-filter="팝업·플리마켓" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">팝업·플리마켓</button>
+                </div>
             </div>
-        </div>
-    </main>
+        </header>
 
-    <!-- 푸터 -->
-    <footer class="bg-white border-t border-[#e8e2d8] py-8 text-center text-xs text-gray-500">
-        <p class="font-batang text-sm text-[#8c4a32] font-bold mb-2">오늘, 경주 (TODAY GYEONGJU)</p>
-        <p>© 2026 Today Gyeongju. All rights reserved.</p>
-    </footer>
+        <main class="max-w-4xl mx-auto w-full px-4 py-6 pb-14">
+            <div class="flex items-center justify-between mb-4">
+                <span id="eventTotalLabel" class="text-xs md:text-sm font-bold text-[#2c2522]">총 0개 행사</span>
+                <span class="text-xs text-[#8d7f70]">포스터를 누르면 상세 안내를 볼 수 있어요</span>
+            </div>
+
+            <div id="allEventsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-5">
+                <div class="col-span-full text-center py-14 text-xs text-gray-400">행사 일정을 불러오는 중입니다...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 2. 행사 상세 페이지 (비짓제주 스타일) ==================== -->
+    <div id="eventDetailView" class="hidden min-h-screen bg-white pb-16">
+        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+            <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+                <button type="button" onclick="closeEventDetail()" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white pr-3">
+                    <span class="text-xl leading-none">‹</span>
+                    <span>목록</span>
+                </button>
+                <h2 class="text-sm md:text-base font-bold truncate px-2">행사 상세정보</h2>
+                <button type="button" onclick="shareCurrentEvent()" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+                    공유
+                </button>
+            </div>
+        </header>
+
+        <article id="eventDetailBody" class="max-w-3xl mx-auto px-4 pt-7 pb-12"></article>
+    </div>
 
     <script>
         const SUPABASE_URL = 'https://cgwqpgmfyryegykvggyp.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_7nrf_n8X346CPb-5LWZycA_P3aVc--Q';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let allEvents = [];
-        let currentFilter = '전체보기';
+        let activeFilter = 'all';
+        let currentDetailEvent = null;
 
         const esc = (s = '') =>
             String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         const getTodayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-        function matchesCategory(ev, filter) {
-            if (filter === '전체보기') return true;
-            const cat = (ev.category || '').trim();
-            if (filter === '팝업') return cat.includes('팝업');
-            return cat === filter;
+        function getEventStatus(ev, today) {
+            if (ev.start_date && today < ev.start_date) {
+                const diffDays = Math.ceil((new Date(ev.start_date) - new Date(today)) / (1000 * 60 * 60 * 24));
+                return { code: 'upcoming', label: `D-${diffDays}`, cls: 'bg-[#8c4a32] text-white' };
+            }
+            if (ev.end_date && today > ev.end_date) {
+                return { code: 'ended', label: '종료', cls: 'bg-gray-600/90 text-white' };
+            }
+            return { code: 'ongoing', label: '진행중', cls: 'bg-[#2c2522]/85 text-white' };
         }
 
-        function getCategoryStyle(category = '') {
-            if (category === '전시') return 'bg-amber-600/10 text-amber-700';
-            if (category === '공연') return 'bg-emerald-600/10 text-emerald-700';
-            if (category.includes('팝업')) return 'bg-sky-600/10 text-sky-700';
-            return 'bg-[#8c4a32]/10 text-[#8c4a32]';
-        }
-
-        function getStatusBadge(startDate, endDate) {
-            const today = getTodayKst();
-            const end = endDate || startDate;
-            if (end && today > end) {
-                return '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-500">종료</span>';
-            }
-            if (startDate && today < startDate) {
-                return '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">진행 예정</span>';
-            }
-            if (startDate || endDate) {
-                return '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">진행 중</span>';
-            }
-            return '';
-        }
-
-        function updateTabStyles() {
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                const active = btn.dataset.filter === currentFilter;
-                btn.className = active
-                    ? 'filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-[#8c4a32] text-white shadow-sm'
-                    : 'filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-[#6b5b4d] border border-[#e6d5c3] hover:bg-[#f4ebd9]';
+        document.getElementById('eventFilterTabs').addEventListener('click', (e) => {
+            const btn = e.target.closest('.ev-tab-btn');
+            if (!btn) return;
+            activeFilter = btn.dataset.filter;
+            document.querySelectorAll('.ev-tab-btn').forEach(b => {
+                const isActive = b.dataset.filter === activeFilter;
+                b.className = isActive
+                    ? 'ev-tab-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0'
+                    : 'ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0';
             });
-        }
+            renderEventsGrid();
+        });
 
-       function renderEvents() {
-            const listEl = document.getElementById('eventList');
-            const countEl = document.getElementById('eventCount');
-            const filtered = allEvents.filter(ev => matchesCategory(ev, currentFilter));
+        function renderEventsGrid() {
+            const grid = document.getElementById('allEventsGrid');
+            const label = document.getElementById('eventTotalLabel');
+            const today = getTodayKst();
 
-            countEl.textContent = `${currentFilter} · 총 ${filtered.length}건`;
+            const filtered = allEvents.filter(ev => {
+                const st = getEventStatus(ev, today);
+                if (activeFilter === 'all') return true;
+                if (activeFilter === 'ongoing') return st.code === 'ongoing';
+                if (activeFilter === 'upcoming') return st.code === 'upcoming';
+                return (ev.category || '') === activeFilter;
+            });
 
-            if (filtered.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-white border border-dashed border-[#e6d5c3] rounded-2xl p-12 text-center text-gray-500 text-sm">
-                        선택하신 '${esc(currentFilter)}' 카테고리에 등록된 행사가 아직 없습니다.
-                    </div>
-                `;
+            label.textContent = `총 ${filtered.length}개 행사`;
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="col-span-full text-center py-14 text-xs text-gray-500 bg-white border border-dashed border-[#e6d5c3] rounded-2xl">해당 조건의 행사가 없습니다.</div>';
                 return;
             }
 
-            listEl.innerHTML = filtered.map(ev => {
-                const dateText = ev.start_date
-                    ? `${esc(ev.start_date)}${ev.end_date && ev.end_date !== ev.start_date ? ' ~ ' + esc(ev.end_date) : ''}`
-                    : '일정 미정';
-                const statusBadge = getStatusBadge(ev.start_date, ev.end_date);
-                const catStyle = getCategoryStyle(ev.category || '축제');
+            grid.innerHTML = filtered.map(ev => {
+                const st = getEventStatus(ev, today);
                 const safeImg = ev.image_url && /^https?:\/\//.test(ev.image_url) ? esc(ev.image_url) : '';
+                const periodText = (ev.start_date || ev.end_date)
+                    ? `${(ev.start_date || '').replace(/-/g, '.')} ~ ${(ev.end_date || '').replace(/-/g, '.')}`
+                    : '상시 운영';
 
                 return `
-                    <article class="bg-white border border-[#e8e2d8] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col md:flex-row">
-                        ${safeImg ? `
-                            <div class="md:w-48 h-48 md:h-auto shrink-0 bg-[#f4ebd9]">
-                                <img src="${safeImg}" alt="${esc(ev.title)}" class="w-full h-full object-cover">
-                            </div>
-                        ` : ''}
-                        <div class="p-5 md:p-6 flex-1">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold px-2.5 py-1 rounded-md ${catStyle}">
-                                        ${esc(ev.category || '행사')}
-                                    </span>
-                                    ${statusBadge}
-                                </div>
-                                <span class="text-xs text-gray-500 font-medium">
-                                    🕒 ${dateText}
-                                </span>
-                            </div>
-
-                            <h2 class="text-lg md:text-xl font-bold font-batang text-[#2c2522] mb-1.5">
+                    <article onclick="openEventDetail(${ev.id})" class="group cursor-pointer">
+                        <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#f4ebd9] border border-[#e6d5c3] shadow-xs">
+                            ${safeImg
+                                ? `<img src="${safeImg}" loading="lazy" alt="${esc(ev.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">`
+                                : `<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#fbf6ef] to-[#efe2cf]">
+                                     <span class="text-[11px] font-bold text-[#8c4a32] mb-1.5">${esc(ev.category || '경주 행사')}</span>
+                                     <span class="font-batang font-bold text-base text-[#2c2522] line-clamp-3">${esc(ev.title)}</span>
+                                   </div>`
+                            }
+                            <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${st.cls}">
+                                ${st.label}
+                            </span>
+                        </div>
+                        <div class="pt-2.5 px-0.5 text-center">
+                            <h3 class="font-bold text-xs md:text-sm text-[#2c2522] truncate group-hover:text-[#7b432a] transition">
                                 ${esc(ev.title)}
-                            </h2>
-
-                            <p class="text-xs md:text-sm text-gray-500 mb-2">
-                                📍 ${esc(ev.location || '경주시 일원')}
-                            </p>
-
-                            ${ev.description ? `
-                                <p class="text-sm text-gray-600 leading-relaxed pt-2 border-t border-[#f4ebd9] whitespace-pre-line">
-                                    ${esc(ev.description)}
-                                </p>
-                            ` : ''}
+                            </h3>
+                            <p class="text-[11px] text-[#8d7f70] mt-0.5 truncate">${esc(periodText)}</p>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        document.getElementById('categoryTabs').addEventListener('click', (e) => {
-            const btn = e.target.closest('.filter-btn');
-            if (!btn) return;
-            currentFilter = btn.dataset.filter;
-            updateTabStyles();
-            renderEvents();
+        window.openEventDetail = (eventId, pushHistory = true) => {
+            const ev = allEvents.find(item => Number(item.id) === Number(eventId));
+            if (!ev) return;
+            currentDetailEvent = ev;
+
+            if (pushHistory) {
+                const nextUrl = `${window.location.pathname}?id=${encodeURIComponent(ev.id)}`;
+                window.history.pushState({ eventId: ev.id }, '', nextUrl);
+            }
+
+            const today = getTodayKst();
+            const st = getEventStatus(ev, today);
+            const safeImg = ev.image_url && /^https?:\/\//.test(ev.image_url) ? esc(ev.image_url) : '';
+            const periodText = (ev.start_date || ev.end_date)
+                ? `${(ev.start_date || '미정').replace(/-/g, '.')} ~ ${(ev.end_date || '미정').replace(/-/g, '.')}`
+                : '상시 운영';
+            const mapQuery = encodeURIComponent(ev.location || `경주 ${ev.title}`);
+
+            document.getElementById('eventDetailBody').innerHTML = `
+                <!-- 상단 타이틀 & 상태 배지 (비짓제주 스타일 중앙 정렬 헤더) -->
+                <div class="text-center pb-6 border-b border-[#ece5db]">
+                    <div class="inline-flex items-center gap-1.5 mb-3">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full ${st.cls}">${st.label}</span>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#faf6f0] text-[#7b432a] border border-[#e3d0b9]">
+                            ${esc(ev.category || '경주 행사')}
+                        </span>
+                    </div>
+
+                    <h1 class="text-xl md:text-3xl font-bold font-batang text-[#2c2522] leading-snug">
+                        ${esc(ev.title)}
+                    </h1>
+
+                    <p class="text-xs md:text-sm text-[#6b5b4d] mt-2.5 flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#7b432a] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                        </svg>
+                        <span>${esc(ev.location || '경주시 일원')}</span>
+                    </p>
+                </div>
+
+                <!-- 대표 포스터 카드 -->
+                ${safeImg ? `
+                    <div class="my-7 flex justify-center">
+                        <div class="max-w-sm w-full rounded-2xl overflow-hidden border border-[#e6d5c3] shadow-md bg-[#faf6f0]">
+                            <img src="${safeImg}" alt="${esc(ev.title)}" class="w-full h-auto block">
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- 상세정보 섹션 -->
+                <section class="mt-6">
+                    <h2 class="text-base md:text-lg font-bold text-[#2c2522] pb-3 mb-4 border-b border-[#ece5db]">상세정보</h2>
+
+                    ${ev.description ? `
+                        <div class="text-sm md:text-[15px] text-[#3d332c] leading-relaxed whitespace-pre-line mb-6 bg-[#faf8f5] border border-[#ece5db] rounded-2xl p-5">
+                            ${esc(ev.description)}
+                        </div>
+                    ` : ''}
+
+                    <ul class="space-y-3 text-xs md:text-sm text-[#3d332c] bg-white border border-[#e6d5c3] rounded-2xl p-5">
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-20 shrink-0 font-bold text-[#7b432a]">· 기간</span>
+                            <span class="flex-1">${esc(periodText)}</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="w-20 shrink-0 font-bold text-[#7b432a]">· 장소</span>
+                            <span class="flex-1">${esc(ev.location || '경주시 일원')}</span>
+                        </li>
+                        ${ev.hours ? `
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-20 shrink-0 font-bold text-[#7b432a]">· 운영시간</span>
+                                <span class="flex-1">${esc(ev.hours)}</span>
+                            </li>
+                        ` : ''}
+                        ${ev.fee ? `
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-20 shrink-0 font-bold text-[#7b432a]">· 이용요금</span>
+                                <span class="flex-1">${esc(ev.fee)}</span>
+                            </li>
+                        ` : ''}
+                        ${ev.organizer ? `
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-20 shrink-0 font-bold text-[#7b432a]">· 주최/문의</span>
+                                <span class="flex-1">${esc(ev.organizer)}</span>
+                            </li>
+                        ` : ''}
+                    </ul>
+
+                    <!-- 공식 링크 & 지도 길찾기 버튼 -->
+                    <div class="mt-5 space-y-2.5">
+                        ${ev.homepage_url && /^https?:\/\//.test(ev.homepage_url) ? `
+                            <a href="${esc(ev.homepage_url)}" target="_blank" rel="noopener noreferrer"
+                               class="block w-full bg-[#7b432a] hover:bg-[#633420] text-white font-bold text-sm py-3.5 rounded-xl text-center transition">
+                                공식 홈페이지 · 상세 안내 바로가기 ↗
+                            </a>
+                        ` : ''}
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <a href="https://map.naver.com/p/search/${mapQuery}" target="_blank" rel="noopener noreferrer"
+                               class="py-3 rounded-xl border border-[#03c75a]/35 bg-[#03c75a]/10 hover:bg-[#03c75a]/15 text-center text-xs md:text-sm font-bold text-[#029e47] transition">
+                                N 네이버 지도 위치보기
+                            </a>
+                            <a href="https://map.kakao.com/?q=${mapQuery}" target="_blank" rel="noopener noreferrer"
+                               class="py-3 rounded-xl border border-[#e5cd00]/60 bg-[#fee500]/30 hover:bg-[#fee500]/45 text-center text-xs md:text-sm font-bold text-[#3c1e1e] transition">
+                                🗺️ 카카오맵 위치보기
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            document.getElementById('eventListView').classList.add('hidden');
+            document.getElementById('eventDetailView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        window.closeEventDetail = () => {
+            currentDetailEvent = null;
+            window.history.pushState({}, '', window.location.pathname);
+            document.getElementById('eventDetailView').classList.add('hidden');
+            document.getElementById('eventListView').classList.remove('hidden');
+        };
+
+        window.shareCurrentEvent = async () => {
+            if (!currentDetailEvent) return;
+            const shareUrl = window.location.href;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: currentDetailEvent.title, url: shareUrl });
+                    return;
+                } catch (_) {}
+            }
+            await navigator.clipboard.writeText(shareUrl);
+            alert('행사 링크가 복사되었습니다!');
+        };
+
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (id) openEventDetail(id, false);
+            else {
+                document.getElementById('eventDetailView').classList.add('hidden');
+                document.getElementById('eventListView').classList.remove('hidden');
+            }
         });
 
-        async function loadEvents() {
-            const listEl = document.getElementById('eventList');
-            const countEl = document.getElementById('eventCount');
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data, error } = await sb
+                .from('events')
+                .select('*')
+                .order('start_date', { ascending: true });
 
-            try {
-                const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-                    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-                });
-
-                const { data, error } = await sb
-                    .from('events')
-                    .select('*')
-                    .order('start_date', { ascending: true });
-
-                if (error) throw error;
-
-                allEvents = data || [];
-                renderEvents();
-            } catch (err) {
-                console.error('행사 불러오기 실패:', err);
-                countEl.textContent = '';
-                listEl.innerHTML = `
-                    <div class="bg-white border border-[#e8e2d8] rounded-2xl p-10 text-center text-gray-500 text-sm">
-                        행사 일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-                    </div>
-                `;
+            if (error) {
+                document.getElementById('allEventsGrid').innerHTML =
+                    `<div class="col-span-full text-center py-12 text-xs text-rose-600">행사 정보를 불러오지 못했습니다: ${esc(error.message)}</div>`;
+                return;
             }
-        }
 
-        window.addEventListener('DOMContentLoaded', loadEvents);
+            allEvents = data || [];
+            renderEventsGrid();
+
+            const params = new URLSearchParams(window.location.search);
+            const targetId = params.get('id');
+            if (targetId) {
+                openEventDetail(targetId, false);
+            }
+        });
     </script>
 </body>
 </html>
