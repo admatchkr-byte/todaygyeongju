@@ -1,12 +1,29 @@
-// lang.js — 오늘, 경주 전 페이지 공통 다국어 번역 (즉시 트리거 + 쿠키 이중 보장)
+// lang.js — 모바일 & PC 완벽 호환 다국어 번역 스크립트
 (function () {
-    // 1. 공통 스타일 주입 (구글 번역 상단 바 숨김 + 외국어 전환 시 모바일 텍스트 삐져나옴 방지)
+    // 1. 공통 스타일 주입
     const style = document.createElement('style');
     style.textContent = `
-        body { top: 0 !important; }
-        .goog-te-banner-frame, .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+        body { top: 0 !important; position: static !important; }
+        .goog-te-banner-frame, iframe.goog-te-banner-frame, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame {
+            display: none !important;
+            visibility: hidden !important;
+        }
         .goog-text-highlight { background: none !important; box-shadow: none !important; }
 
+        /* 구글 번역 위젯: 모바일 절전 차단 회피용 (면적은 유지하되 시각적으로만 숨김) */
+        #google_translate_element {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 160px !important;
+            height: 40px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            z-index: -9999 !important;
+            overflow: hidden !important;
+        }
+
+        /* 외국어 모드 시 모바일 글자 틀 맞춤 보정 */
         html.translated-ltr body,
         html.translated-ltr * {
             word-break: normal !important;
@@ -30,7 +47,7 @@
     `;
     document.head.appendChild(style);
 
-    // 2. 쿠키 동기화 (현재 도메인 + 루트 도메인 모두 기록)
+    // 2. 쿠키 설정 (현재 경로 + 루트 + 서브도메인 전체 동기화)
     function setGoogTransCookie(langCode) {
         const host = location.hostname;
         const parts = host.split('.');
@@ -44,28 +61,36 @@
             if (!langCode || langCode === 'ko') {
                 document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/${domAttr};`;
             } else {
-                document.cookie = `googtrans=/ko/${langCode}; path=/${domAttr};`;
+                document.cookie = `googtrans=/ko/${langCode}; path=/${domAttr}; SameSite=Lax;`;
             }
         });
     }
 
-    // 3. 구글 번역 콤보박스(.goog-te-combo) 직접 실행
-    function triggerGoogleCombo(langCode) {
+    // 3. 구글 번역 콤보박스 강제 실행 (모바일 이벤트 호환)
+    function triggerGoogleCombo(langCode, allowReloadFallback) {
         let attempts = 0;
         const timer = setInterval(() => {
             attempts++;
             const combo = document.querySelector('.goog-te-combo');
             if (combo) {
                 combo.value = langCode;
+                const evt = document.createEvent('HTMLEvents');
+                evt.initEvent('change', true, true);
+                combo.dispatchEvent(evt);
                 combo.dispatchEvent(new Event('change', { bubbles: true }));
                 clearInterval(timer);
-            } else if (attempts > 50) {
+            } else if (attempts >= 35) {
                 clearInterval(timer);
+                // 모바일 인앱 브라우저 등에서 콤보박스가 막힌 경우 쿠키 기반 1회 리로드
+                if (allowReloadFallback && !sessionStorage.getItem('tg_reloaded_' + langCode)) {
+                    sessionStorage.setItem('tg_reloaded_' + langCode, '1');
+                    location.reload();
+                }
             }
         }, 120);
     }
 
-    // 4. 구글 번역 위젯 초기화 (반드시 기본 드롭다운 레이아웃이어야 .goog-te-combo 생성됨)
+    // 4. 구글 번역 초기화 콜백
     window.googleTranslateElementInit = function () {
         new google.translate.TranslateElement({
             pageLanguage: 'ko',
@@ -75,23 +100,30 @@
 
         const savedLang = localStorage.getItem('tg_lang');
         if (savedLang && savedLang !== 'ko') {
-            triggerGoogleCombo(savedLang);
+            triggerGoogleCombo(savedLang, false);
         }
     };
 
-    // 5. 드롭다운 열기/닫기 및 언어 선택
+    // 5. 드롭다운 열기/닫기 (모바일 터치 & 클릭 모두 지원)
     window.toggleLangMenu = (e) => {
-        if (e) e.stopPropagation();
-        document.getElementById('langDropdown')?.classList.toggle('hidden');
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        const dropdown = document.getElementById('langDropdown');
+        if (dropdown) dropdown.classList.toggle('hidden');
     };
 
-    document.addEventListener('click', (e) => {
-        const wrap = document.getElementById('langMenuWrap');
-        if (wrap && !wrap.contains(e.target)) {
-            document.getElementById('langDropdown')?.classList.add('hidden');
-        }
+    ['click', 'touchstart'].forEach(evtName => {
+        document.addEventListener(evtName, (e) => {
+            const wrap = document.getElementById('langMenuWrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('langDropdown')?.classList.add('hidden');
+            }
+        }, { passive: true });
     });
 
+    // 6. 언어 선택 실행
     window.changeSiteLanguage = (langCode, label) => {
         document.getElementById('langDropdown')?.classList.add('hidden');
         localStorage.setItem('tg_lang', langCode);
@@ -101,19 +133,20 @@
         if (lbl && label) lbl.textContent = label;
 
         if (langCode === 'ko') {
+            sessionStorage.clear();
             setGoogTransCookie('ko');
             location.replace(location.pathname + location.search);
             return;
         }
 
+        sessionStorage.removeItem('tg_reloaded_' + langCode);
         setGoogTransCookie(langCode);
 
-        // 이미 구글 번역 엔진이 로드된 상태면 새로고침 없이 즉시 번역, 아니면 로드 후 실행
         if (document.querySelector('.goog-te-combo')) {
-            triggerGoogleCombo(langCode);
+            triggerGoogleCombo(langCode, true);
         } else {
             loadTranslateEngine();
-            triggerGoogleCombo(langCode);
+            triggerGoogleCombo(langCode, true);
         }
     };
 
@@ -121,7 +154,6 @@
         if (!document.getElementById('google_translate_element')) {
             const div = document.createElement('div');
             div.id = 'google_translate_element';
-            div.style.cssText = 'position:fixed; bottom:0; right:0; width:10px; height:10px; opacity:0.01; pointer-events:none; z-index:-1;';
             document.body.appendChild(div);
         }
         if (!document.getElementById('gtranslate-script')) {
@@ -133,20 +165,20 @@
         }
     }
 
-    // 6. 페이지 진입 시 자동 실행
+    // 7. 페이지 진입 시 항상 구글 번역 엔진 미리 준비 (모바일 즉시 반응용)
     function initLang() {
         const savedLang = localStorage.getItem('tg_lang');
         const savedLabel = localStorage.getItem('tg_lang_label');
 
-        if (!savedLang || savedLang === 'ko') {
+        if (savedLang && savedLang !== 'ko') {
+            const lbl = document.getElementById('currentLangLabel');
+            if (lbl && savedLabel) lbl.textContent = savedLabel;
+            setGoogTransCookie(savedLang);
+        } else {
             setGoogTransCookie('ko');
-            return;
         }
 
-        const lbl = document.getElementById('currentLangLabel');
-        if (lbl && savedLabel) lbl.textContent = savedLabel;
-
-        setGoogTransCookie(savedLang);
+        // 모바일에서 버튼 누르기 전에 엔진을 미리 로드해 두어 지연 없이 즉시 번역
         loadTranslateEngine();
     }
 
