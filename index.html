@@ -229,27 +229,27 @@
                 </div>
 
                 <!-- 다국어 선택 드롭다운 (한국어 · English · 日本語 · 中文) -->
-                <div class="relative notranslate" id="langMenuWrap">
-                    <button type="button" onclick="toggleLangMenu()" aria-label="언어 선택"
-                        class="inline-flex items-center gap-1 text-[11px] md:text-xs font-semibold text-[#5c534e] hover:text-[#8c4a32] bg-white border border-[#e6d5c3] px-2.5 py-1 rounded-full transition">
+                <div class="relative notranslate z-[999]" id="langMenuWrap">
+                    <button type="button" onclick="toggleLangMenu(event)" aria-label="언어 선택"
+                        class="touch-manipulation inline-flex items-center gap-1 text-[11px] md:text-xs font-semibold text-[#5c534e] hover:text-[#8c4a32] bg-white border border-[#e6d5c3] px-2.5 py-1.5 rounded-full transition">
                         <svg class="w-3.5 h-3.5 text-[#8c4a32] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
                         </svg>
-                        <span id="currentLangLabel" class="hidden sm:inline">Language</span>
+                        <span id="currentLangLabel">한국어</span>
                         <span class="text-[9px] text-[#8d7f70]">▾</span>
                     </button>
 
-                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#e6d5c3] rounded-2xl shadow-lg py-1.5 z-50 text-xs md:text-sm">
-                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs md:text-sm">
+                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="touch-manipulation w-full px-3.5 py-2.5 text-left hover:bg-[#faf6f0] active:bg-[#f4ebd9] flex items-center gap-2 text-[#2c2522] font-medium">
                             <span>🌐</span><span>한국어</span>
                         </button>
-                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="touch-manipulation w-full px-3.5 py-2.5 text-left hover:bg-[#faf6f0] active:bg-[#f4ebd9] flex items-center gap-2 text-[#2c2522] font-medium">
                             <span>🌐</span><span>English</span>
                         </button>
-                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="touch-manipulation w-full px-3.5 py-2.5 text-left hover:bg-[#faf6f0] active:bg-[#f4ebd9] flex items-center gap-2 text-[#2c2522] font-medium">
                             <span>🌐</span><span>日本語</span>
                         </button>
-                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="touch-manipulation w-full px-3.5 py-2.5 text-left hover:bg-[#faf6f0] active:bg-[#f4ebd9] flex items-center gap-2 text-[#2c2522] font-medium">
                             <span>🌐</span><span>中文(简体)</span>
                         </button>
                     </div>
@@ -1102,12 +1102,12 @@
         })();
     </script>
 
-    <!-- 3. 다국어 번역 엔진 연동 (외국어 선택 시에만 지연 로드 · 렉 방지) -->
-    <div id="google_translate_element" style="display:none;"></div>
+   <!-- 3. 다국어 번역 엔진 연동 (모바일 · PC 완벽 호환) -->
+    <div id="google_translate_element" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;"></div>
     <script>
         let gTranslateLoaded = false;
 
-        function clearGoogTransCookies() {
+        function setGoogTransCookie(langCode) {
             const host = location.hostname;
             const parts = host.split('.');
             const domains = ['', host, '.' + host];
@@ -1117,7 +1117,11 @@
             }
             domains.forEach(d => {
                 const domAttr = d ? `; domain=${d}` : '';
-                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/${domAttr};`;
+                if (!langCode || langCode === 'ko') {
+                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/${domAttr};`;
+                } else {
+                    document.cookie = `googtrans=/ko/${langCode}; path=/${domAttr};`;
+                }
             });
         }
 
@@ -1125,9 +1129,9 @@
             const selectEl = document.querySelector('.goog-te-combo');
             if (!selectEl) return false;
             selectEl.value = langCode;
-            selectEl.dispatchEvent(new Event('change'));
+            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
             const lbl = document.getElementById('currentLangLabel');
-            if (lbl) lbl.textContent = label;
+            if (lbl && label) lbl.textContent = label;
             return true;
         }
 
@@ -1147,7 +1151,7 @@
                 let tries = 0;
                 const waitCombo = setInterval(() => {
                     tries++;
-                    if (document.querySelector('.goog-te-combo') || tries > 30) {
+                    if (document.querySelector('.goog-te-combo') || tries > 35) {
                         clearInterval(waitCombo);
                         if (callback) callback();
                     }
@@ -1160,7 +1164,8 @@
             document.body.appendChild(s);
         }
 
-        window.toggleLangMenu = () => {
+        window.toggleLangMenu = (e) => {
+            if (e) e.stopPropagation();
             document.getElementById('langDropdown')?.classList.toggle('hidden');
         };
 
@@ -1177,17 +1182,23 @@
             localStorage.setItem('tg_lang_label', label);
 
             if (langCode === 'ko') {
-                clearGoogTransCookies();
+                setGoogTransCookie('ko');
                 location.replace(location.pathname + location.search);
                 return;
             }
 
-            document.cookie = `googtrans=/ko/${langCode}; path=/;`;
+            setGoogTransCookie(langCode);
             const lbl = document.getElementById('currentLangLabel');
             if (lbl) lbl.textContent = label;
 
             if (!applyGoogleTranslate(langCode, label)) {
-                loadGoogleTranslateScript(() => applyGoogleTranslate(langCode, label));
+                loadGoogleTranslateScript(() => {
+                    const applied = applyGoogleTranslate(langCode, label);
+                    if (!applied) {
+                        // 모바일 네트워크 지연 등으로 콤보박스 미생성 시 쿠키 기반 새로고침 폴백
+                        location.reload();
+                    }
+                });
             }
         };
 
@@ -1196,7 +1207,7 @@
             const savedLabel = localStorage.getItem('tg_lang_label');
 
             if (!savedLang || savedLang === 'ko') {
-                clearGoogTransCookies();
+                setGoogTransCookie('ko');
                 return;
             }
 
@@ -1204,7 +1215,7 @@
                 const lbl = document.getElementById('currentLangLabel');
                 if (lbl) lbl.textContent = savedLabel;
             }
-            document.cookie = `googtrans=/ko/${savedLang}; path=/;`;
+            setGoogTransCookie(savedLang);
             loadGoogleTranslateScript(() => applyGoogleTranslate(savedLang, savedLabel));
         });
     </script>
