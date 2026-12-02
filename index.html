@@ -17,10 +17,15 @@
             color: #2c2522;
             word-break: keep-all;
             overflow-wrap: break-word;
+            top: 0 !important;
         }
         .font-batang { font-family: 'Gowun Batang', serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 구글 번역 기본 상단 바 및 툴팁 숨김 */
+        .goog-te-banner-frame, .skiptranslate, #goog-gt-tt { display: none !important; }
+        .goog-text-highlight { background: none !important; box-shadow: none !important; }
 
         /* VISIT JEJU 스타일 히어로 자동 슬라이더 */
         .hero-slides {
@@ -202,7 +207,7 @@
     <header class="bg-white/90 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-2">
             <!-- 왼쪽: 브랜드명 -->
-            <a href="index.html" class="text-xl md:text-2xl font-bold font-batang text-[#8c4a32] tracking-tight shrink-0">
+            <a href="index.html" class="text-lg md:text-2xl font-bold font-batang text-[#8c4a32] tracking-tight shrink-0">
                 오늘의 경주
             </a>
 
@@ -213,13 +218,42 @@
                 <a href="#events" class="hover:text-[#8c4a32] transition">오늘의 행사</a>
             </nav>
 
-            <!-- 오른쪽: 경주 기온 + 방문자 수 (미니멀 캡슐 표시) -->
-            <div class="flex items-center gap-1.5 text-[10px] md:text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
-                <span>경주 <strong id="temp-text" class="text-[#8c4a32] font-bold">-</strong></span>
-                <span class="text-[#d6c7b4]">·</span>
-                <span>전체 <strong id="total-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
-                <span class="text-[#d6c7b4]">·</span>
-                <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+            <!-- 오른쪽: 경주 기온 + 방문자 수 + 다국어 선택 버튼 -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1.5 text-[10px] md:text-xs text-[#6b5b4d] bg-[#faf6f0] border border-[#eadcc9] px-2.5 py-1 rounded-full whitespace-nowrap">
+                    <span>경주 <strong id="temp-text" class="text-[#8c4a32] font-bold">-</strong></span>
+                    <span class="text-[#d6c7b4]">·</span>
+                    <span>전체 <strong id="total-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+                    <span class="text-[#d6c7b4]">·</span>
+                    <span>오늘 <strong id="today-visit-count" class="text-[#2c2522] font-bold">-</strong>명</span>
+                </div>
+
+                <!-- 다국어 선택 드롭다운 (한국어 · English · 日本語 · 中文) -->
+                <div class="relative notranslate" id="langMenuWrap">
+                    <button type="button" onclick="toggleLangMenu()" aria-label="언어 선택"
+                        class="inline-flex items-center gap-1 text-[11px] md:text-xs font-semibold text-[#5c534e] hover:text-[#8c4a32] bg-white border border-[#e6d5c3] px-2.5 py-1 rounded-full transition">
+                        <svg class="w-3.5 h-3.5 text-[#8c4a32] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
+                        </svg>
+                        <span id="currentLangLabel" class="hidden sm:inline">Language</span>
+                        <span class="text-[9px] text-[#8d7f70]">▾</span>
+                    </button>
+
+                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#e6d5c3] rounded-2xl shadow-lg py-1.5 z-50 text-xs md:text-sm">
+                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                            <span>🌐</span><span>한국어</span>
+                        </button>
+                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                            <span>🌐</span><span>English</span>
+                        </button>
+                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                            <span>🌐</span><span>日本語</span>
+                        </button>
+                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] flex items-center gap-2 text-[#2c2522] font-medium">
+                            <span>🌐</span><span>中文(简体)</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -1045,5 +1079,62 @@
             loadCrowdStatus();
         })();
     </script>
+
+    <!-- 3. 다국어 번역 엔진 연동 (한국어 · English · 日本語 · 中文) -->
+    <div id="google_translate_element" style="display:none;"></div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'ko',
+                includedLanguages: 'ko,en,ja,zh-CN',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        window.toggleLangMenu = () => {
+            document.getElementById('langDropdown')?.classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('langMenuWrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('langDropdown')?.classList.add('hidden');
+            }
+        });
+
+        window.changeSiteLanguage = (langCode, label) => {
+            document.getElementById('langDropdown')?.classList.add('hidden');
+            localStorage.setItem('tg_lang', langCode);
+            localStorage.setItem('tg_lang_label', label);
+
+            if (langCode === 'ko') {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.' + location.hostname + ';';
+                location.reload();
+                return;
+            }
+
+            const selectEl = document.querySelector('.goog-te-combo');
+            if (selectEl) {
+                selectEl.value = langCode;
+                selectEl.dispatchEvent(new Event('change'));
+                const lbl = document.getElementById('currentLangLabel');
+                if (lbl) lbl.textContent = label;
+            } else {
+                document.cookie = `googtrans=/ko/${langCode}; path=/;`;
+                location.reload();
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLabel = localStorage.getItem('tg_lang_label');
+            const savedLang = localStorage.getItem('tg_lang');
+            if (savedLang && savedLang !== 'ko' && savedLabel) {
+                const lbl = document.getElementById('currentLangLabel');
+                if (lbl) lbl.textContent = savedLabel;
+            }
+        });
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
