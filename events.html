@@ -80,7 +80,32 @@
                     <span>홈</span>
                 </a>
                 <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
-                <div class="w-8"></div>
+                <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
+    <div id="eventListView">
+        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white shrink-0">
+                    <span class="text-lg leading-none">‹</span>
+                    <span>홈</span>
+                </a>
+                <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
+                
+                <!-- 다국어 선택 버튼 (기존 <div class="w-8"></div> 자리) -->
+                <div class="relative notranslate z-[999] shrink-0" id="langMenuWrap">
+                    <button type="button" onclick="toggleLangMenu(event)" aria-label="언어 선택"
+                        class="touch-manipulation inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full transition">
+                        <span>🌐</span>
+                        <span id="currentLangLabel">한국어</span>
+                        <span class="text-[9px]">▾</span>
+                    </button>
+                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs text-[#2c2522]">
+                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 한국어</button>
+                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 English</button>
+                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 日本語</button>
+                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 中文(简体)</button>
+                    </div>
+                </div>
+            </div>
             </div>
 
             <!-- 상태 & 카테고리 필터 탭 -->
