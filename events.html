@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Gothic:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Pretendard', sans-serif;
@@ -20,6 +20,49 @@
         .font-batang { font-family: 'Gowun Batang', serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 관리자 블로그 에디터(Quill) 서식 · 폰트 · 정렬 · 본문 사진 스타일 유지 */
+        .ev-rich-content {
+            line-height: 1.8;
+            color: #3d332c;
+        }
+        .ev-rich-content p {
+            margin-bottom: 0.65em;
+        }
+        .ev-rich-content p:last-child {
+            margin-bottom: 0;
+        }
+        .ev-rich-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 14px auto;
+            display: block;
+        }
+        .ev-rich-content a {
+            color: #7b432a;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+        .ev-rich-content ul {
+            list-style-type: disc;
+            padding-left: 1.4em;
+            margin-bottom: 0.75em;
+        }
+        .ev-rich-content ol {
+            list-style-type: decimal;
+            padding-left: 1.4em;
+            margin-bottom: 0.75em;
+        }
+        .ev-rich-content .ql-align-center { text-align: center; }
+        .ev-rich-content .ql-align-right { text-align: right; }
+        .ev-rich-content .ql-align-justify { text-align: justify; }
+        .ev-rich-content .ql-font-batang { font-family: 'Gowun Batang', serif; }
+        .ev-rich-content .ql-font-serif { font-family: 'Noto Serif KR', serif; }
+        .ev-rich-content .ql-font-nanum { font-family: 'Nanum Gothic', sans-serif; }
+        .ev-rich-content .ql-size-small { font-size: 0.85em; }
+        .ev-rich-content .ql-size-large { font-size: 1.25em; }
+        .ev-rich-content .ql-size-huge { font-size: 1.6em; }
     </style>
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -66,7 +109,7 @@
         </main>
     </div>
 
-    <!-- ==================== 2. 행사 상세 페이지 (비짓제주 스타일) ==================== -->
+    <!-- ==================== 2. 행사 상세 페이지 (비짓제주 스타일 + 블로그 리치 본문) ==================== -->
     <div id="eventDetailView" class="hidden min-h-screen bg-white pb-16">
         <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
             <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -97,6 +140,22 @@
             String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         const getTodayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        function sanitizeRichHtml(html = '') {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            doc.querySelectorAll('script, iframe, object, embed, style, link, meta').forEach(el => el.remove());
+            doc.querySelectorAll('*').forEach(el => {
+                [...el.attributes].forEach(attr => {
+                    if (attr.name.toLowerCase().startsWith('on')) {
+                        el.removeAttribute(attr.name);
+                    }
+                    if ((attr.name === 'href' || attr.name === 'src') && /^\s*javascript:/i.test(attr.value)) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+            });
+            return doc.body.innerHTML;
+        }
 
         function getEventStatus(ev, today) {
             if (ev.start_date && today < ev.start_date) {
@@ -192,8 +251,14 @@
                 : '상시 운영';
             const mapQuery = encodeURIComponent(ev.location || `경주 ${ev.title}`);
 
+            const renderedDesc = ev.description
+                ? (/<[a-z][\s\S]*>/i.test(ev.description)
+                    ? sanitizeRichHtml(ev.description)
+                    : `<div class="whitespace-pre-line">${esc(ev.description)}</div>`)
+                : '';
+
             document.getElementById('eventDetailBody').innerHTML = `
-                <!-- 상단 타이틀 & 상태 배지 (비짓제주 스타일 중앙 정렬 헤더) -->
+                <!-- 상단 타이틀 & 상태 배지 -->
                 <div class="text-center pb-6 border-b border-[#ece5db]">
                     <div class="inline-flex items-center gap-1.5 mb-3">
                         <span class="text-xs font-bold px-3 py-1 rounded-full ${st.cls}">${st.label}</span>
@@ -228,9 +293,9 @@
                 <section class="mt-6">
                     <h2 class="text-base md:text-lg font-bold text-[#2c2522] pb-3 mb-4 border-b border-[#ece5db]">상세정보</h2>
 
-                    ${ev.description ? `
-                        <div class="text-sm md:text-[15px] text-[#3d332c] leading-relaxed whitespace-pre-line mb-6 bg-[#faf8f5] border border-[#ece5db] rounded-2xl p-5">
-                            ${esc(ev.description)}
+                    ${renderedDesc ? `
+                        <div class="ev-rich-content text-sm md:text-[15px] mb-6 bg-[#faf8f5] border border-[#ece5db] rounded-2xl p-5 md:p-6">
+                            ${renderedDesc}
                         </div>
                     ` : ''}
 
