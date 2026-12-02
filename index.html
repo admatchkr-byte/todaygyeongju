@@ -698,11 +698,11 @@
                 return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             }
 
-           // ==================== 지금 즐기는 축제와 행사 (중복 제거 · 5개 이상일 때만 슬라이드) ====================
+         // ==================== 지금 즐기는 축제와 행사 (끊김 없는 무한 컨베이어 슬라이드) ====================
             let evAutoTimer = null;
             let evAutoPlaying = true;
-            let evCurrentIdx = 0;
             let evTotalCards = 0;
+            let evIsSliding = false;
 
             function getVisibleEventCount() {
                 if (window.innerWidth <= 640) return 1;
@@ -721,30 +721,54 @@
                 return { label: '진행중', cls: 'bg-[#2c2522]/85 text-white' };
             }
 
-            function updateEventTrackPosition(animate = true) {
+            function getEventStepWidth() {
                 const track = document.getElementById('events-container');
-                if (!track) return;
-                const firstCard = track.querySelector('.ev-poster-card');
-                if (!firstCard) return;
-
+                const firstCard = track?.querySelector('.ev-poster-card');
+                if (!firstCard) return 0;
                 const gap = window.innerWidth <= 640 ? 12 : 16;
-                const stepPx = firstCard.offsetWidth + gap;
-                track.style.transition = animate ? 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)' : 'none';
-                track.style.transform = `translateX(-${evCurrentIdx * stepPx}px)`;
+                return firstCard.offsetWidth + gap;
             }
 
             window.stepEventCarousel = (dir = 1) => {
+                const track = document.getElementById('events-container');
                 const visibleCount = getVisibleEventCount();
-                const maxIndex = Math.max(0, evTotalCards - visibleCount);
-                if (maxIndex === 0) return;
+                if (!track || evTotalCards <= visibleCount || evIsSliding) return;
 
-                evCurrentIdx += dir;
-                if (evCurrentIdx > maxIndex) {
-                    evCurrentIdx = 0;
-                } else if (evCurrentIdx < 0) {
-                    evCurrentIdx = maxIndex;
+                const stepPx = getEventStepWidth();
+                if (!stepPx) return;
+                evIsSliding = true;
+
+                if (dir > 0) {
+                    // 다음(왼쪽으로 한 칸 이동): 이동 후 맨 앞 카드를 맨 뒤로 재배치
+                    track.style.transition = 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                    track.style.transform = `translateX(-${stepPx}px)`;
+
+                    setTimeout(() => {
+                        track.style.transition = 'none';
+                        if (track.firstElementChild) {
+                            track.appendChild(track.firstElementChild);
+                        }
+                        track.style.transform = 'translateX(0)';
+                        evIsSliding = false;
+                    }, 560);
+                } else {
+                    // 이전(오른쪽으로 한 칸 이동): 맨 뒤 카드를 맨 앞으로 먼저 가져온 뒤 부드럽게 제자리로 이동
+                    track.style.transition = 'none';
+                    if (track.lastElementChild) {
+                        track.insertBefore(track.lastElementChild, track.firstElementChild);
+                    }
+                    track.style.transform = `translateX(-${stepPx}px)`;
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            track.style.transition = 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                            track.style.transform = 'translateX(0)';
+                            setTimeout(() => {
+                                evIsSliding = false;
+                            }, 560);
+                        });
+                    });
                 }
-                updateEventTrackPosition(true);
             };
 
             function startEventCarouselTimer() {
@@ -785,9 +809,7 @@
 
                     const today = getTodayKst();
                     evTotalCards = events.length;
-                    evCurrentIdx = 0;
 
-                    // 카드 복제 없이 실제 등록된 행사만 렌더링
                     container.innerHTML = events.map(ev => {
                         const safeImg = ev.image_url && /^https?:\/\//.test(ev.image_url) ? esc(ev.image_url) : '';
                         const badge = getEventStatusBadge(ev.start_date, ev.end_date, today);
@@ -827,8 +849,6 @@
                         viewport.addEventListener('mouseleave', () => startEventCarouselTimer());
                     }
                     window.addEventListener('resize', () => {
-                        evCurrentIdx = 0;
-                        updateEventTrackPosition(false);
                         startEventCarouselTimer();
                     });
 
@@ -838,7 +858,6 @@
                     container.innerHTML = '<div class="w-full text-center py-10 text-gray-500 text-sm">행사 정보를 불러오지 못했습니다.</div>';
                 }
             }
-
             async function fetchMainCoupons() {
                 const container = document.getElementById('main-coupons-container');
                 if (!container) return;
