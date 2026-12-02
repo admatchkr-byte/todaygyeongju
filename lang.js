@@ -1,4 +1,4 @@
-// lang.js — 모바일 & PC 완벽 호환 다국어 번역 스크립트 (언어 버튼 한 줄 고정 반영)
+// lang.js — 모바일 & PC 완벽 호환 다국어 번역 스크립트
 (function () {
     // 1. 공통 스타일 주입
     const style = document.createElement('style');
@@ -29,7 +29,8 @@
             word-break: normal !important;
             overflow-wrap: anywhere !important;
         }
-    
+
+        @media (max-width: 768px) {
             html.translated-ltr .grid-cols-4 a,
             html.translated-ltr .grid-cols-4 button {
                 white-space: normal !important;
@@ -52,8 +53,9 @@
         }
 
         /* 쿠폰북 우측 동그라미 할인 배지 깨짐 방지 */
-        html.translated-ltr .rounded-full.bg-\[\#7b432a\],
-        html.translated-ltr .rounded-full.bg-\[\#8c4a32\] {
+        html.translated-ltr .rounded-full.bg-\\[\\#7b432a\\],
+        html.translated-ltr .rounded-full.bg-\\[\\#8c4a32\\],
+        html.translated-ltr .rounded-full[class*="bg-[#"] {
             font-size: 9px !important;
             line-height: 1.1 !important;
             word-break: keep-all !important;
