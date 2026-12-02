@@ -698,11 +698,17 @@
                 return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             }
 
-            // ==================== 지금 즐기는 축제와 행사 (2초 자동 슬라이드) ====================
+           // ==================== 지금 즐기는 축제와 행사 (중복 제거 · 5개 이상일 때만 슬라이드) ====================
             let evAutoTimer = null;
             let evAutoPlaying = true;
             let evCurrentIdx = 0;
             let evTotalCards = 0;
+
+            function getVisibleEventCount() {
+                if (window.innerWidth <= 640) return 1;
+                if (window.innerWidth <= 1024) return 3;
+                return 4;
+            }
 
             function getEventStatusBadge(startDate, endDate, today) {
                 if (startDate && today < startDate) {
@@ -728,30 +734,24 @@
             }
 
             window.stepEventCarousel = (dir = 1) => {
-                if (evTotalCards <= 1) return;
-                const track = document.getElementById('events-container');
-                if (!track) return;
+                const visibleCount = getVisibleEventCount();
+                const maxIndex = Math.max(0, evTotalCards - visibleCount);
+                if (maxIndex === 0) return;
 
                 evCurrentIdx += dir;
-                if (evCurrentIdx < 0) {
-                    evCurrentIdx = evTotalCards - 1;
-                    updateEventTrackPosition(true);
-                    return;
+                if (evCurrentIdx > maxIndex) {
+                    evCurrentIdx = 0;
+                } else if (evCurrentIdx < 0) {
+                    evCurrentIdx = maxIndex;
                 }
-
                 updateEventTrackPosition(true);
-
-                if (evCurrentIdx >= evTotalCards) {
-                    setTimeout(() => {
-                        evCurrentIdx = 0;
-                        updateEventTrackPosition(false);
-                    }, 560);
-                }
             };
 
             function startEventCarouselTimer() {
                 clearInterval(evAutoTimer);
-                if (!evAutoPlaying || evTotalCards <= 1) return;
+                const visibleCount = getVisibleEventCount();
+                if (!evAutoPlaying || evTotalCards <= visibleCount) return;
+
                 evAutoTimer = setInterval(() => {
                     window.stepEventCarousel(1);
                 }, 2000);
@@ -787,9 +787,8 @@
                     evTotalCards = events.length;
                     evCurrentIdx = 0;
 
-                    const renderList = events.length > 1 ? [...events, ...events.slice(0, 4)] : events;
-
-                    container.innerHTML = renderList.map(ev => {
+                    // 카드 복제 없이 실제 등록된 행사만 렌더링
+                    container.innerHTML = events.map(ev => {
                         const safeImg = ev.image_url && /^https?:\/\//.test(ev.image_url) ? esc(ev.image_url) : '';
                         const badge = getEventStatusBadge(ev.start_date, ev.end_date, today);
                         const periodText = (ev.start_date || ev.end_date)
@@ -827,7 +826,11 @@
                         viewport.addEventListener('mouseenter', () => clearInterval(evAutoTimer));
                         viewport.addEventListener('mouseleave', () => startEventCarouselTimer());
                     }
-                    window.addEventListener('resize', () => updateEventTrackPosition(false));
+                    window.addEventListener('resize', () => {
+                        evCurrentIdx = 0;
+                        updateEventTrackPosition(false);
+                        startEventCarouselTimer();
+                    });
 
                     startEventCarouselTimer();
                 } catch (error) {
