@@ -1,4 +1,4 @@
-// lang.js — 모바일 & PC 완벽 호환 다국어 번역 스크립트
+// lang.js — 모바일 & PC 완벽 호환 다국어 번역 스크립트 (언어 버튼 한 줄 고정 반영)
 (function () {
     // 1. 공통 스타일 주입
     const style = document.createElement('style');
@@ -43,6 +43,16 @@
                 padding-left: 4px !important;
                 padding-right: 4px !important;
             }
+        }
+
+        /* 우측 상단 언어 선택 버튼은 절대 줄바꿈/쪼개짐 없이 한 줄 유지 */
+        #langMenuWrap,
+        #langMenuWrap button,
+        #langMenuWrap span {
+            white-space: nowrap !important;
+            word-break: keep-all !important;
+            overflow-wrap: normal !important;
+            flex-shrink: 0 !important;
         }
     `;
     document.head.appendChild(style);
