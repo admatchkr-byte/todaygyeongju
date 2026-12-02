@@ -50,6 +50,17 @@
             overflow-wrap: normal !important;
             flex-shrink: 0 !important;
         }
+
+        /* 쿠폰북 우측 동그라미 할인 배지 깨짐 방지 */
+        html.translated-ltr .rounded-full.bg-\[\#7b432a\],
+        html.translated-ltr .rounded-full.bg-\[\#8c4a32\] {
+            font-size: 9px !important;
+            line-height: 1.1 !important;
+            word-break: keep-all !important;
+            overflow-wrap: normal !important;
+            padding: 2px !important;
+            text-align: center !important;
+        }
     `;
     document.head.appendChild(style);
 
