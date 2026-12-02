@@ -29,11 +29,7 @@
             word-break: normal !important;
             overflow-wrap: anywhere !important;
         }
-        @media (max-width: 768px) {
-            html.translated-ltr header .whitespace-nowrap {
-                white-space: normal !important;
-                line-height: 1.2 !important;
-            }
+    
             html.translated-ltr .grid-cols-4 a,
             html.translated-ltr .grid-cols-4 button {
                 white-space: normal !important;
