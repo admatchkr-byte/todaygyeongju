@@ -299,11 +299,31 @@
                 <input type="date" id="ev-end" />
               </div>
             </div>
-            <label>장소</label>
-            <input type="text" id="ev-location" placeholder="예: 경주시 황남동 일대" />
-            <label>설명</label>
-            <textarea id="ev-desc" placeholder="행사 시간, 입장료 등 간단한 안내"></textarea>
-            <label>행사 포스터 / 사진 업로드 (선택)</label>
+            <div class="row">
+              <div>
+                <label>장소</label>
+                <input type="text" id="ev-location" placeholder="예: 경주시 황남동 일대" />
+              </div>
+              <div>
+                <label>운영시간</label>
+                <input type="text" id="ev-hours" placeholder="예: 10:00 ~ 21:00 (매주 월요일 휴관)" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label>입장료 / 이용요금</label>
+                <input type="text" id="ev-fee" placeholder="예: 무료 / 성인 5,000원" />
+              </div>
+              <div>
+                <label>주최 · 문의처</label>
+                <input type="text" id="ev-organizer" placeholder="예: 경주시청 문화예술과 (054-779-0000)" />
+              </div>
+            </div>
+            <label>공식 홈페이지 · 예매 링크 (선택)</label>
+            <input type="url" id="ev-homepage" placeholder="https://..." />
+            <label>상세 설명</label>
+            <textarea id="ev-desc" rows="4" placeholder="행사 주요 프로그램, 관람 안내 등을 입력해 주세요"></textarea>
+            <label>행사 포스터 / 사진 업로드 (권장 비율 3:4 세로형)</label>
             <input type="file" id="ev-image" accept="image/*" />
             <div id="ev-image-hint" class="hint hidden"></div>
             <div class="btn-row">
@@ -448,8 +468,8 @@
             </table>
           </div>
           <p class="hint" style="margin-top:10px;">
-            * 활동 내역 버튼을 누르면 해당 회원이 작성한 게시글·댓글·후기 전문을 확인하고 바로 삭제할 수 있습니다.<br>
-            * '닉네임 변경'은 부적절한 닉네임을 관리자가 즉시 수정할 때, '초기화'는 다음 로그인 시 새 닉네임을 다시 설정하도록 강제할 때 사용합니다.
+            - 활동 내역 버튼을 누르면 해당 회원이 작성한 게시글·댓글·후기 전문을 확인하고 바로 삭제할 수 있습니다.<br>
+            - '닉네임 변경'은 부적절한 닉네임을 관리자가 즉시 수정할 때, '초기화'는 다음 로그인 시 새 닉네임을 다시 설정하도록 강제할 때 사용합니다.
           </p>
         </div>
       </div>
@@ -619,7 +639,7 @@
     });
 
     // ==================== 인증 ====================
-    const ADMIN_EMAIL = 'todaygyeongju@gmail.com'; // ← 본인 관리자 이메일로 변경
+    const ADMIN_EMAIL = 'todaygyeongju@gmail.com';
 
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
@@ -869,6 +889,9 @@
             <div style="font-size:13px;color:#7a6c5d;margin-top:4px;">
               ${escapeHtml(ev.start_date || '미정')} ~ ${escapeHtml(ev.end_date || '미정')} · ${escapeHtml(ev.location || '장소 미정')}
             </div>
+            <div style="font-size:12px;color:#8d7f70;margin-top:2px;">
+              ${ev.hours ? `🕒 ${escapeHtml(ev.hours)} · ` : ''}${ev.fee ? `🎟️ ${escapeHtml(ev.fee)}` : ''}
+            </div>
           </div>
           <div class="actions">
             <button class="edit" onclick="editEvent(${ev.id})">수정</button>
@@ -890,6 +913,10 @@
       document.getElementById('ev-start').value = ev.start_date || '';
       document.getElementById('ev-end').value = ev.end_date || '';
       document.getElementById('ev-location').value = ev.location || '';
+      document.getElementById('ev-hours').value = ev.hours || '';
+      document.getElementById('ev-fee').value = ev.fee || '';
+      document.getElementById('ev-organizer').value = ev.organizer || '';
+      document.getElementById('ev-homepage').value = ev.homepage_url || '';
       document.getElementById('ev-desc').value = ev.description || '';
       document.getElementById('ev-image').value = '';
 
@@ -899,7 +926,7 @@
 
       const hint = document.getElementById('ev-image-hint');
       hint.textContent = editingEventImageUrl
-        ? '새 파일을 선택하지 않으면 기존 행사 이미지가 유지됩니다.'
+        ? '새 파일을 선택하지 않으면 기존 행사 포스터가 유지됩니다.'
         : '현재 등록된 이미지가 없습니다.';
       hint.classList.remove('hidden');
 
@@ -930,8 +957,12 @@
         title: document.getElementById('ev-title').value.trim(),
         start_date: document.getElementById('ev-start').value || null,
         end_date: document.getElementById('ev-end').value || null,
-        location: document.getElementById('ev-location').value.trim(),
-        description: document.getElementById('ev-desc').value.trim(),
+        location: document.getElementById('ev-location').value.trim() || null,
+        hours: document.getElementById('ev-hours').value.trim() || null,
+        fee: document.getElementById('ev-fee').value.trim() || null,
+        organizer: document.getElementById('ev-organizer').value.trim() || null,
+        homepage_url: document.getElementById('ev-homepage').value.trim() || null,
+        description: document.getElementById('ev-desc').value.trim() || null,
         image_url: imageUrl
       };
 
