@@ -230,11 +230,11 @@
                         <span id="currentLangLabel">한국어</span>
                         <span class="text-[9px] text-[#8d7f70]">▾</span>
                     </button>
-                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs text-[#2c2522]">
-                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 한국어</button>
-                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 English</button>
-                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 日本語</button>
-                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 中文(简体)</button>
+                    <div id="langDropdown" class="hidden flex-col absolute right-0 mt-2 w-max min-w-[140px] bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs text-[#2c2522]">
+                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="flex items-center gap-2 w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium whitespace-nowrap">🌐 한국어</button>
+                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="flex items-center gap-2 w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium whitespace-nowrap">🌐 English</button>
+                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="flex items-center gap-2 w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium whitespace-nowrap">🌐 日本語</button>
+                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="flex items-center gap-2 w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium whitespace-nowrap">🌐 中文(简体)</button>
                     </div>
                 </div>
             </div>
@@ -433,7 +433,7 @@
                 </div>
 
                 <!-- 현재 상태 요약 배너 -->
-                <div id="crowdStatusCard" class="bg-[#faf6f0] border border-[#eadcc9] rounded-xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div id="crowdStatusCard" class="bg-[#faf6f0] border border-[#eadcc9] rounded-xl p-4 mb-4 flex flex-col sm:flex flex-col sm:items-center justify-between gap-2.5">
                     <div class="flex items-center gap-3">
                         <span id="crowdMainDot" class="w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0"></span>
                         <div>
