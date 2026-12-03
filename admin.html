@@ -130,7 +130,7 @@
       color: #5c4d40; padding: 3px 7px; border-radius: 6px;
     }
 
-    /* 블로그형 행사 에디터 (Quill) 스타일 */
+    /* 블로그형 에디터 (Quill) 스타일 */
     .ql-toolbar.ql-snow {
       border-color: var(--border);
       border-radius: 8px 8px 0 0;
@@ -423,10 +423,12 @@
             <label>감성 요약 문구 (상세 페이지 상단 도입부)</label>
             <textarea id="st-summary" rows="2" placeholder="계절의 변화가 가장 선명하게 내려앉는 곳, 경주의 밤은 고요하고 찬란합니다..."></textarea>
 
-            <label>상세 매거진 본문</label>
-            <textarea id="st-content" rows="7" placeholder="여행 코스 설명, 추천 방문 시간, 포토 스팟 팁 등을 자유롭게 작성해 주세요."></textarea>
+            <label>상세 매거진 본문 (폰트 · 크기 · 정렬 · 본문 사진 삽입 지원)</label>
+            <div id="st-editor-wrap">
+              <div id="st-content-editor"></div>
+            </div>
 
-            <label>스토리 사진 업로드 (여러 장 선택 가능 · 1번이 메인 썸네일)</label>
+            <label>상단 갤러리 사진 업로드 (여러 장 선택 가능 · 1번이 메인 썸네일)</label>
             <input type="file" id="st-images" accept="image/*" multiple />
             <div id="story-photos-preview" class="photo-grid"></div>
 
@@ -629,55 +631,74 @@
       bus: '🚌 KTX·시내버스'
     };
 
-    // ==================== 블로그형 행사 상세 에디터 초기화 (Quill) ====================
+    // ==================== 블로그형 에디터 초기화 (Quill) ====================
     const FontAttributor = Quill.import('attributors/class/font');
     FontAttributor.whitelist = ['batang', 'serif', 'nanum'];
     Quill.register(FontAttributor, true);
 
-    const evQuill = new Quill('#ev-desc-editor', {
-      theme: 'snow',
-      placeholder: '네이버 블로그처럼 자유롭게 작성해 주세요. 상단 툴바에서 글꼴, 크기, 정렬, 본문 사진 삽입을 할 수 있습니다.',
-      modules: {
-        toolbar: {
-          container: [
-            [{ font: ['', 'batang', 'serif', 'nanum'] }, { size: ['small', false, 'large', 'huge'] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            [{ color: [] }, { background: [] }],
-            [{ align: [] }],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            ['link', 'image'],
-            ['clean']
-          ],
-          handlers: {
-            image: function () {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = 'image/*';
-              input.click();
-              input.onchange = async () => {
-                const file = input.files[0];
-                if (!file) return;
-                const msg = document.getElementById('ev-msg');
-                msg.textContent = '본문 사진 업로드 중...';
+    function createBlogEditor(selector, bucketName, prefix, msgElementId, placeholderText) {
+      const quill = new Quill(selector, {
+        theme: 'snow',
+        placeholder: placeholderText,
+        modules: {
+          toolbar: {
+            container: [
+              [{ font: ['', 'batang', 'serif', 'nanum'] }, { size: ['small', false, 'large', 'huge'] }],
+              ['bold', 'italic', 'underline', 'strike'],
+              [{ color: [] }, { background: [] }],
+              [{ align: [] }],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              ['link', 'image'],
+              ['clean']
+            ],
+            handlers: {
+              image: function () {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.click();
+                input.onchange = async () => {
+                  const file = input.files[0];
+                  if (!file) return;
+                  const msg = document.getElementById(msgElementId);
+                  msg.textContent = '본문 사진 업로드 중...';
 
-                const ext = file.name.split('.').pop();
-                const fileName = `desc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-                const { error: upErr } = await sb.storage.from('events').upload(fileName, file);
-                if (upErr) {
-                  msg.textContent = '본문 사진 업로드 실패: ' + upErr.message;
-                  return;
-                }
-                const { data: urlData } = sb.storage.from('events').getPublicUrl(fileName);
-                const range = evQuill.getSelection(true);
-                evQuill.insertEmbed(range.index, 'image', urlData.publicUrl);
-                evQuill.setSelection(range.index + 1);
-                msg.textContent = '';
-              };
+                  const ext = file.name.split('.').pop();
+                  const fileName = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                  const { error: upErr } = await sb.storage.from(bucketName).upload(fileName, file);
+                  if (upErr) {
+                    msg.textContent = '본문 사진 업로드 실패: ' + upErr.message;
+                    return;
+                  }
+                  const { data: urlData } = sb.storage.from(bucketName).getPublicUrl(fileName);
+                  const range = quill.getSelection(true);
+                  quill.insertEmbed(range.index, 'image', urlData.publicUrl);
+                  quill.setSelection(range.index + 1);
+                  msg.textContent = '';
+                };
+              }
             }
           }
         }
-      }
-    });
+      });
+      return quill;
+    }
+
+    const evQuill = createBlogEditor(
+      '#ev-desc-editor',
+      'events',
+      'desc',
+      'ev-msg',
+      '네이버 블로그처럼 자유롭게 작성해 주세요. 상단 툴바에서 글꼴, 크기, 정렬, 본문 사진 삽입을 할 수 있습니다.'
+    );
+
+    const stQuill = createBlogEditor(
+      '#st-content-editor',
+      'stories',
+      'story_body',
+      'st-msg',
+      '네이버 블로그처럼 자유롭게 매거진 본문을 작성해 주세요. 글꼴, 크기, 정렬, 본문 중간 사진 삽입을 지원합니다.'
+    );
 
     // 탭 전환
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -821,6 +842,7 @@
       renderStoryPhotoPreview();
 
       document.getElementById('story-form').reset();
+      stQuill.setContents([]);
       document.getElementById('st-tag').value = '추천코스';
       document.getElementById('st-form-title').textContent = '새 경주여행이야기 등록';
       document.getElementById('st-submit-btn').textContent = '경주여행이야기 등록하기';
@@ -1279,7 +1301,13 @@
       document.getElementById('st-tag').value = st.tag || '추천코스';
       document.getElementById('st-subtitle').value = st.subtitle || '';
       document.getElementById('st-summary').value = st.summary || '';
-      document.getElementById('st-content').value = st.content || '';
+
+      const rawContent = st.content || '';
+      if (/<[a-z][\s\S]*>/i.test(rawContent)) {
+        stQuill.root.innerHTML = rawContent;
+      } else {
+        stQuill.setText(rawContent);
+      }
 
       storyPhotoItems = Array.isArray(st.images)
         ? st.images.filter(Boolean).map(url => ({ type: 'url', url }))
@@ -1313,12 +1341,16 @@
         }
       }
 
+      const plainText = stQuill.getText().trim();
+      const hasImg = stQuill.root.querySelector('img');
+      const contentHtml = (plainText || hasImg) ? stQuill.root.innerHTML : null;
+
       const payload = {
         title: document.getElementById('st-title').value.trim(),
         tag: document.getElementById('st-tag').value,
         subtitle: document.getElementById('st-subtitle').value.trim() || null,
         summary: document.getElementById('st-summary').value.trim() || null,
-        content: document.getElementById('st-content').value.trim() || null,
+        content: contentHtml,
         images: finalStoryImages
       };
 
