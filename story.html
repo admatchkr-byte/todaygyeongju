@@ -150,8 +150,9 @@
         let currentIdx = 0;
         let currentStory = null;
 
-        let currentUser = null;
+       let currentUser = null;
         let userNickname = '';
+        let isSyncingProfile = false;
         let selectedRating = 5;
 
         const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -240,16 +241,30 @@
                 userNickname = '';
                 return;
             }
-            const { data } = await db
-                .from('profiles')
-                .select('nickname')
-                .eq('id', user.id)
-                .maybeSingle();
+            if (isSyncingProfile) return;
+            isSyncingProfile = true;
 
-            if (data?.nickname) {
-                userNickname = data.nickname;
-            } else {
-                await promptSetUniqueNickname(true);
+            try {
+                const { data, error } = await db
+                    .from('profiles')
+                    .select('nickname')
+                    .eq('id', user.id)
+                    .maybeSingle();
+
+                // DB 조회 자체에 일시적 에러가 난 경우 닉네임 설정창을 띄우지 않음
+                if (error) {
+                    console.warn('프로필 조회 오류:', error.message);
+                    return;
+                }
+
+                if (data?.nickname) {
+                    userNickname = data.nickname;
+                } else {
+                    // DB에 실제로 닉네임 행이 없는 신규 사용자일 때만 최초 1회 설정
+                    await promptSetUniqueNickname(true);
+                }
+            } finally {
+                isSyncingProfile = false;
             }
         }
 
