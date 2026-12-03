@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>경주여행이야기 - 오늘의 경주</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Pretendard', sans-serif; background-color: #fdfbf7; color: #2c2522; }
+        .font-batang { font-family: 'Gowun Batang', serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <script src="lang.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 네비게이션 -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-[#e8e2d8] sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-2">
+            <a href="index.html" class="notranslate text-lg md:text-2xl font-bold font-batang text-[#8c4a32] tracking-tight shrink-0">
+                오늘의 경주
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="text-xs md:text-sm font-semibold text-[#5c534e] hover:text-[#8c4a32] px-3 py-1.5 rounded-full bg-[#faf6f0] border border-[#eadcc9]">
+                    ← 홈으로
+                </a>
+                <div class="relative notranslate z-[999]" id="langMenuWrap">
+                    <button type="button" onclick="toggleLangMenu(event)" class="inline-flex items-center gap-1 text-[11px] md:text-xs font-semibold text-[#5c534e] bg-white border border-[#e6d5c3] px-2.5 py-1.5 rounded-full">
+                        <span>🌐</span><span id="currentLangLabel">한국어</span><span class="text-[9px]">▾</span>
+                    </button>
+                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs">
+                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0]">🌐 한국어</button>
+                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0]">🌐 English</button>
+                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0]">🌐 日本語</button>
+                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0]">🌐 中文(简体)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 상단 와이드 히어로 배너 -->
+    <section class="relative w-full h-56 md:h-80 overflow-hidden bg-[#2c2522]">
+        <img id="heroBannerImg" src="https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=1600&q=80" alt="경주여행이야기" class="w-full h-full object-cover opacity-75">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent flex flex-col justify-end">
+            <div class="max-w-6xl w-full mx-auto px-4 pb-8 md:pb-12 text-white">
+                <p id="heroSub" class="text-xs md:text-sm text-[#f4ebd9] font-medium mb-1">오늘의 경주가 큐레이션한 로컬 매거진</p>
+                <h1 id="heroTitle" class="text-2xl md:text-4xl font-bold font-batang tracking-tight">경주여행이야기</h1>
+            </div>
+        </div>
+    </section>
+
+    <!-- 메인 목록 영역 -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 md:py-12 flex-1">
+        <h2 class="text-xl md:text-2xl font-bold text-[#2c2522] mb-5">테마여행</h2>
+
+        <!-- 해시태그 필터 -->
+        <div id="tagFilters" class="flex flex-wrap gap-2 mb-6">
+            <button type="button" data-tag="전체" class="tag-btn active px-3.5 py-1.5 rounded-full text-xs md:text-sm font-semibold bg-[#8c4a32] text-white transition">#전체</button>
+            <button type="button" data-tag="추천코스" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#추천코스</button>
+            <button type="button" data-tag="야경명소" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#야경명소</button>
+            <button type="button" data-tag="한옥카페" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#한옥카페</button>
+            <button type="button" data-tag="도보여행" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#도보여행</button>
+            <button type="button" data-tag="포토스팟" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#포토스팟</button>
+            <button type="button" data-tag="계절경주" class="tag-btn px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium bg-[#f3efe9] text-[#6b5b4d] hover:bg-[#eadcc9] transition">#계절경주</button>
+        </div>
+
+        <!-- 정렬 & 검색 바 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-[#e8e2d8]">
+            <div class="flex items-center gap-4 text-xs md:text-sm">
+                <button type="button" data-sort="likes" class="sort-btn text-[#8d7f70] hover:text-[#2c2522]">좋아요순</button>
+                <button type="button" data-sort="title" class="sort-btn text-[#8d7f70] hover:text-[#2c2522]">이름순</button>
+                <button type="button" data-sort="latest" class="sort-btn font-bold text-[#8c4a32] underline underline-offset-4">최신순</button>
+            </div>
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="searchInput" placeholder="이야기 제목·키워드 검색" class="w-full bg-[#f3efe9] text-xs md:text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:ring-2 focus:ring-[#8c4a32]/30">
+                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#5c534e] text-white flex items-center justify-center text-xs">🔍</span>
+            </div>
+        </div>
+
+        <!-- 4열 정사각형 카드 그리드 -->
+        <div id="storiesGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <div class="col-span-full text-center py-16 text-sm text-[#8d7f70]">이야기를 불러오는 중입니다...</div>
+        </div>
+    </main>
+
+    <script>
+        const SUPABASE_URL = 'https://cgwqpgmfyryegykvggyp.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_7nrf_n8X346CPb-5LWZycA_P3aVc--Q';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+
+        let allStories = [];
+        let currentTag = '전체';
+        let currentSort = 'latest';
+        let searchQuery = '';
+
+        const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        async function loadStories() {
+            const { data, error } = await db.from('stories').select('*').order('created_at', { ascending: false });
+            if (error || !data) {
+                document.getElementById('storiesGrid').innerHTML = '<div class="col-span-full text-center py-16 text-sm text-[#8d7f70]">등록된 경주여행이야기가 아직 없습니다.</div>';
+                return;
+            }
+            allStories = data;
+            if (data.length > 0 && Array.isArray(data[0].images) && data[0].images[0]) {
+                document.getElementById('heroBannerImg').src = data[0].images[0];
+                document.getElementById('heroTitle').textContent = data[0].title;
+                if (data[0].subtitle) document.getElementById('heroSub').textContent = data[0].subtitle;
+            }
+            renderStories();
+        }
+
+        function renderStories() {
+            let list = [...allStories];
+            if (currentTag !== '전체') {
+                list = list.filter(item => (item.tag || '').includes(currentTag));
+            }
+            if (searchQuery.trim()) {
+                const q = searchQuery.trim().toLowerCase();
+                list = list.filter(item => (item.title || '').toLowerCase().includes(q) || (item.summary || '').toLowerCase().includes(q));
+            }
+            if (currentSort === 'likes') {
+                list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+            } else if (currentSort === 'title') {
+                list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ko'));
+            } else {
+                list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            }
+
+            const grid = document.getElementById('storiesGrid');
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-16 text-sm text-[#8d7f70]">조건에 맞는 경주여행이야기가 없습니다.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map((item, idx) => {
+                const thumb = (Array.isArray(item.images) && item.images[0]) ? item.images[0] : 'https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=800&q=80';
+                const isNew = (Date.now() - new Date(item.created_at).getTime()) < 1000 * 60 * 60 * 24 * 14;
+                return `
+                    <a href="story.html?id=${item.id}" class="group block">
+                        <div class="relative aspect-square rounded-2xl overflow-hidden bg-[#efe8de] border border-[#e8e2d8] shadow-sm">
+                            ${isNew ? '<span class="absolute top-2.5 left-2.5 z-10 bg-[#2c2522]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider">NEW</span>' : ''}
+                            <img src="${esc(thumb)}" alt="${esc(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        </div>
+                        <p class="mt-2.5 text-center text-xs md:text-sm font-semibold text-[#2c2522] line-clamp-2 leading-snug px-1 group-hover:text-[#8c4a32] transition">
+                            ${esc(item.title)}
+                        </p>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.tag-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tag-btn').forEach(b => {
+                    b.classList.remove('bg-[#8c4a32]', 'text-white', 'font-semibold');
+                    b.classList.add('bg-[#f3efe9]', 'text-[#6b5b4d]', 'font-medium');
+                });
+                btn.classList.remove('bg-[#f3efe9]', 'text-[#6b5b4d]', 'font-medium');
+                btn.classList.add('bg-[#8c4a32]', 'text-white', 'font-semibold');
+                currentTag = btn.dataset.tag;
+                renderStories();
+            });
+        });
+
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sort-btn').forEach(b => {
+                    b.classList.remove('font-bold', 'text-[#8c4a32]', 'underline', 'underline-offset-4');
+                    b.classList.add('text-[#8d7f70]');
+                });
+                btn.classList.remove('text-[#8d7f70]');
+                btn.classList.add('font-bold', 'text-[#8c4a32]', 'underline', 'underline-offset-4');
+                currentSort = btn.dataset.sort;
+                renderStories();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderStories();
+        });
+
+        loadStories();
+    </script>
+</body>
+</html>
