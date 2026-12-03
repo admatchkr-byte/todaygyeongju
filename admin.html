@@ -206,6 +206,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="coupons-tab">쿠폰 · 매장 관리</button>
         <button class="tab-btn" data-tab="events-tab">행사 관리</button>
+        <button class="tab-btn" data-tab="stories-tab">경주여행이야기</button>
         <button class="tab-btn" data-tab="guides-tab">주차장 · 짐보관 · 버스</button>
         <button class="tab-btn" data-tab="board-tab">자유게시판 관리</button>
         <button class="tab-btn" data-tab="reviews-tab">매장 후기 관리</button>
@@ -393,6 +394,56 @@
         </div>
       </div>
 
+      <!-- ==================== 2-1. 경주여행이야기 관리 탭 ==================== -->
+      <div id="stories-tab" class="tab-panel hidden">
+        <div class="card" id="story-form-card">
+          <h2 id="st-form-title">새 경주여행이야기 등록</h2>
+          <form id="story-form">
+            <div class="row">
+              <div>
+                <label>이야기 제목 *</label>
+                <input type="text" id="st-title" required placeholder="예: 겨울 밤, 은은한 조명이 켜지는 동궁과 월지 산책" />
+              </div>
+              <div>
+                <label>테마 태그 *</label>
+                <select id="st-tag">
+                  <option value="추천코스">#추천코스</option>
+                  <option value="야경명소">#야경명소</option>
+                  <option value="한옥카페">#한옥카페</option>
+                  <option value="도보여행">#도보여행</option>
+                  <option value="포토스팟">#포토스팟</option>
+                  <option value="계절경주">#계절경주</option>
+                </select>
+              </div>
+            </div>
+
+            <label>상단 소제목 (선택)</label>
+            <input type="text" id="st-subtitle" placeholder="예: 2026 추천 경주여행 - 겨울 야경편" />
+
+            <label>감성 요약 문구 (상세 페이지 상단 도입부)</label>
+            <textarea id="st-summary" rows="2" placeholder="계절의 변화가 가장 선명하게 내려앉는 곳, 경주의 밤은 고요하고 찬란합니다..."></textarea>
+
+            <label>상세 매거진 본문</label>
+            <textarea id="st-content" rows="7" placeholder="여행 코스 설명, 추천 방문 시간, 포토 스팟 팁 등을 자유롭게 작성해 주세요."></textarea>
+
+            <label>스토리 사진 업로드 (여러 장 선택 가능 · 1번이 메인 썸네일)</label>
+            <input type="file" id="st-images" accept="image/*" multiple />
+            <div id="story-photos-preview" class="photo-grid"></div>
+
+            <div class="btn-row">
+              <button type="submit" id="st-submit-btn">경주여행이야기 등록하기</button>
+              <button type="button" id="st-cancel-btn" class="secondary hidden">수정 취소</button>
+            </div>
+            <div id="st-msg" class="msg"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>등록된 경주여행이야기 목록</h2>
+          <div id="stories-list">불러오는 중...</div>
+        </div>
+      </div>
+
       <!-- ==================== 3. 주차장 · 짐보관 · 버스 관리 탭 ==================== -->
       <div id="guides-tab" class="tab-panel hidden">
         <div class="card" id="guide-form-card">
@@ -547,6 +598,10 @@
     let editingEventId = null;
     let editingEventImageUrl = '';
 
+    let storiesCache = [];
+    let editingStoryId = null;
+    let storyPhotoItems = [];
+
     let couponsCache = [];
     let editingCouponId = null;
     let editingImageUrl = '';
@@ -688,6 +743,59 @@
       renderStorePhotoPreview();
     });
 
+    // ==================== 다중 스토리 사진 순서 관리 ====================
+    function renderStoryPhotoPreview() {
+      const container = document.getElementById('story-photos-preview');
+      if (!storyPhotoItems.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = storyPhotoItems.map((item, idx) => {
+        const src = item.type === 'url' ? item.url : item.previewUrl;
+        return `
+          <div class="photo-card">
+            <span class="photo-badge ${idx === 0 ? 'main' : ''}">${idx === 0 ? '1·대표' : idx + 1}</span>
+            <img src="${escapeHtml(src)}" alt="" />
+            <div class="photo-controls">
+              <button type="button" onclick="moveStoryPhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>◀</button>
+              <button type="button" onclick="moveStoryPhoto(${idx}, 1)" ${idx === storyPhotoItems.length - 1 ? 'disabled' : ''}>▶</button>
+              <button type="button" class="del" onclick="removeStoryPhoto(${idx})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.moveStoryPhoto = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= storyPhotoItems.length) return;
+      const temp = storyPhotoItems[idx];
+      storyPhotoItems[idx] = storyPhotoItems[target];
+      storyPhotoItems[target] = temp;
+      renderStoryPhotoPreview();
+    };
+
+    window.removeStoryPhoto = (idx) => {
+      const removed = storyPhotoItems.splice(idx, 1)[0];
+      if (removed && removed.type === 'file' && removed.previewUrl) {
+        URL.revokeObjectURL(removed.previewUrl);
+      }
+      renderStoryPhotoPreview();
+    };
+
+    document.getElementById('st-images').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        storyPhotoItems.push({
+          type: 'file',
+          file,
+          previewUrl: URL.createObjectURL(file)
+        });
+      });
+      e.target.value = '';
+      renderStoryPhotoPreview();
+    });
+
     // ==================== 폼 초기화 ====================
     function resetEventForm() {
       editingEventId = null;
@@ -702,6 +810,25 @@
     document.getElementById('ev-cancel-btn').addEventListener('click', () => {
       resetEventForm();
       document.getElementById('ev-msg').textContent = '';
+    });
+
+    function resetStoryForm() {
+      editingStoryId = null;
+      storyPhotoItems.forEach(it => {
+        if (it.type === 'file' && it.previewUrl) URL.revokeObjectURL(it.previewUrl);
+      });
+      storyPhotoItems = [];
+      renderStoryPhotoPreview();
+
+      document.getElementById('story-form').reset();
+      document.getElementById('st-tag').value = '추천코스';
+      document.getElementById('st-form-title').textContent = '새 경주여행이야기 등록';
+      document.getElementById('st-submit-btn').textContent = '경주여행이야기 등록하기';
+      document.getElementById('st-cancel-btn').classList.add('hidden');
+    }
+    document.getElementById('st-cancel-btn').addEventListener('click', () => {
+      resetStoryForm();
+      document.getElementById('st-msg').textContent = '';
     });
 
     function resetCouponForm() {
@@ -765,6 +892,7 @@
       if (loggedIn) {
         await loadCoupons();
         loadEvents();
+        loadStoriesAdmin();
         loadGuides();
         await Promise.all([
           loadBoardAdmin(),
@@ -1103,6 +1231,119 @@
       else {
         if (editingEventId === id) resetEventForm();
         loadEvents();
+      }
+    };
+
+    // ==================== 2-1. 경주여행이야기 관리 ====================
+    async function loadStoriesAdmin() {
+      const { data, error } = await sb.from('stories').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('stories-list');
+      if (error) return (list.textContent = '불러오기 실패: ' + error.message);
+      if (!data || !data.length) {
+        storiesCache = [];
+        return (list.textContent = '등록된 경주여행이야기가 없습니다.');
+      }
+
+      storiesCache = data;
+      list.innerHTML = data.map(st => {
+        const imgs = Array.isArray(st.images) ? st.images : [];
+        const thumbUrl = imgs[0] || '';
+        return `
+          <div class="item">
+            ${thumbUrl ? `<img class="thumb" src="${escapeHtml(thumbUrl)}" alt="">` : ''}
+            <div class="item-info">
+              <div>
+                <span class="badge">#${escapeHtml(st.tag || '추천코스')}</span>
+                <strong>${escapeHtml(st.title)}</strong>
+              </div>
+              <div style="font-size:12px;color:#7a6c5d;margin-top:4px;">
+                사진 <strong>${imgs.length}장</strong> · 조회 <strong>${st.views || 0}</strong> · 좋아요 <strong>${st.likes || 0}</strong>
+              </div>
+              ${st.summary ? `<div style="font-size:12px;color:#8d7f70;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(st.summary)}</div>` : ''}
+            </div>
+            <div class="actions">
+              <button class="edit" onclick="editStory(${st.id})">수정</button>
+              <button class="danger" onclick="deleteStory(${st.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.editStory = (id) => {
+      const st = storiesCache.find(item => item.id === id);
+      if (!st) return;
+
+      editingStoryId = st.id;
+      document.getElementById('st-title').value = st.title || '';
+      document.getElementById('st-tag').value = st.tag || '추천코스';
+      document.getElementById('st-subtitle').value = st.subtitle || '';
+      document.getElementById('st-summary').value = st.summary || '';
+      document.getElementById('st-content').value = st.content || '';
+
+      storyPhotoItems = Array.isArray(st.images)
+        ? st.images.filter(Boolean).map(url => ({ type: 'url', url }))
+        : [];
+      renderStoryPhotoPreview();
+
+      document.getElementById('st-images').value = '';
+      document.getElementById('st-form-title').textContent = `경주여행이야기 수정 (${st.title})`;
+      document.getElementById('st-submit-btn').textContent = '수정 저장하기';
+      document.getElementById('st-cancel-btn').classList.remove('hidden');
+      document.getElementById('st-msg').textContent = '';
+      document.getElementById('story-form-card').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    document.getElementById('story-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('st-msg');
+      msg.textContent = '사진 업로드 및 저장 중...';
+
+      const finalStoryImages = [];
+      for (const item of storyPhotoItems) {
+        if (item.type === 'url') {
+          finalStoryImages.push(item.url);
+        } else if (item.type === 'file') {
+          const ext = item.file.name.split('.').pop();
+          const fileName = `story_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error: upErr } = await sb.storage.from('stories').upload(fileName, item.file);
+          if (upErr) return (msg.textContent = '스토리 사진 업로드 실패: ' + upErr.message);
+          const { data: urlData } = sb.storage.from('stories').getPublicUrl(fileName);
+          finalStoryImages.push(urlData.publicUrl);
+        }
+      }
+
+      const payload = {
+        title: document.getElementById('st-title').value.trim(),
+        tag: document.getElementById('st-tag').value,
+        subtitle: document.getElementById('st-subtitle').value.trim() || null,
+        summary: document.getElementById('st-summary').value.trim() || null,
+        content: document.getElementById('st-content').value.trim() || null,
+        images: finalStoryImages
+      };
+
+      let error;
+      if (editingStoryId) {
+        ({ error } = await sb.from('stories').update(payload).eq('id', editingStoryId));
+      } else {
+        ({ error } = await sb.from('stories').insert([payload]));
+      }
+
+      if (error) return (msg.textContent = '저장 실패: ' + error.message);
+
+      const wasEditing = !!editingStoryId;
+      resetStoryForm();
+      msg.textContent = wasEditing ? '경주여행이야기가 수정되었습니다!' : '새 경주여행이야기가 등록되었습니다!';
+      loadStoriesAdmin();
+    });
+
+    window.deleteStory = async (id) => {
+      if (!confirm('이 경주여행이야기를 삭제할까요?')) return;
+      const { error } = await sb.from('stories').delete().eq('id', id);
+      if (error) alert('삭제 실패: ' + error.message);
+      else {
+        if (editingStoryId === id) resetStoryForm();
+        loadStoriesAdmin();
       }
     };
 
