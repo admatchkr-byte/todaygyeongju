@@ -85,8 +85,12 @@
             <!-- 하단 썸네일 스트립 -->
             <div id="thumbStrip" class="grid grid-cols-4 gap-2.5 md:gap-3 mt-3"></div>
 
-            <!-- 반응 지표 (조회수 · 공유 · 좋아요) -->
+            <!-- 반응 지표 (리뷰수 · 조회수 · 공유 · 좋아요 토글) -->
             <div class="flex items-center justify-center gap-6 py-5 mt-4 border-b border-[#e8e2d8] text-xs md:text-sm text-[#5c534e]">
+                <button type="button" onclick="switchStoryTab('reviews')" class="flex items-center gap-1.5 hover:text-[#8c4a32] transition">
+                    <span>💬</span>
+                    <span id="reviewTopCount" class="font-bold">0</span>
+                </button>
                 <div class="flex items-center gap-1.5">
                     <span>👁️</span>
                     <span id="viewCount" class="font-bold">0</span>
@@ -95,24 +99,42 @@
                     <span>🔗</span>
                     <span>공유하기</span>
                 </button>
-                <button type="button" id="likeBtn" class="flex items-center gap-1.5 hover:text-[#8c4a32] transition">
+                <button type="button" id="likeBtn" class="flex items-center gap-1.5 hover:text-[#8c4a32] transition select-none">
                     <span id="likeHeart">🤍</span>
                     <span id="likeCount" class="font-bold">0</span>
                 </button>
             </div>
 
-            <!-- 상세정보 섹션 -->
+            <!-- 상세정보 / 리뷰 탭 박스 -->
             <section class="mt-8 bg-white rounded-2xl border border-[#e8e2d8] p-6 md:p-10 shadow-sm">
-                <div class="border-b border-[#e8e2d8] pb-3 mb-6">
-                    <span class="text-sm font-bold text-[#8c4a32] border-b-2 border-[#8c4a32] pb-3">상세정보</span>
+                <div class="grid grid-cols-2 border-b border-[#e8e2d8] mb-6 text-center">
+                    <button type="button" id="tabBtn-detail" onclick="switchStoryTab('detail')"
+                        class="pb-3.5 text-sm font-bold text-[#8c4a32] border-b-2 border-[#8c4a32] transition">
+                        상세정보
+                    </button>
+                    <button type="button" id="tabBtn-reviews" onclick="switchStoryTab('reviews')"
+                        class="pb-3.5 text-sm font-semibold text-[#8d7f70] hover:text-[#2c2522] border-b-2 border-transparent transition">
+                        리뷰 (<span id="reviewTabCount">0</span>)
+                    </button>
                 </div>
 
-                <p id="detailSubtitle" class="text-xs md:text-sm text-[#8d7f70] font-medium mb-1"></p>
-                <h2 id="detailHeadline" class="text-xl md:text-2xl font-bold font-batang text-[#2c2522] mb-6"></h2>
-                <div id="detailBody" class="text-sm md:text-base text-[#3d3531] leading-8 whitespace-pre-line"></div>
+                <!-- 1) 상세정보 본문 (상단 갤러리 사진 자동 나열 제거됨) -->
+                <div id="tabPanel-detail">
+                    <p id="detailSubtitle" class="text-xs md:text-sm text-[#8d7f70] font-medium mb-1"></p>
+                    <h2 id="detailHeadline" class="text-xl md:text-2xl font-bold font-batang text-[#2c2522] mb-6"></h2>
+                    <div id="detailBody" class="text-sm md:text-base text-[#3d3531] leading-8 whitespace-pre-line"></div>
+                </div>
 
-                <!-- 상단 갤러리 외 추가 사진 나열 (본문 에디터에 이미 사진을 넣은 경우 중복 방지용으로 갤러리 사진만 표시) -->
-                <div id="detailGallery" class="mt-8 space-y-6"></div>
+                <!-- 2) 카카오톡 로그인 연동 리뷰 영역 -->
+                <div id="tabPanel-reviews" class="hidden space-y-6">
+                    <!-- 로그인 안내 또는 작성 폼 -->
+                    <div id="reviewAuthBox"></div>
+
+                    <!-- 등록된 리뷰 목록 -->
+                    <div id="storyReviewsList" class="divide-y divide-[#f0e8de]">
+                        <div class="text-center py-8 text-xs text-[#8d7f70]">리뷰를 불러오는 중입니다...</div>
+                    </div>
+                </div>
             </section>
         </article>
     </main>
@@ -120,9 +142,7 @@
     <script>
         const SUPABASE_URL = 'https://cgwqpgmfyryegykvggyp.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_7nrf_n8X346CPb-5LWZycA_P3aVc--Q';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const params = new URLSearchParams(location.search);
         const storyId = params.get('id');
@@ -130,8 +150,31 @@
         let currentIdx = 0;
         let currentStory = null;
 
+        let currentUser = null;
+        let userNickname = '';
+        let selectedRating = 5;
+
         const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+        // ==================== 탭 전환 (상세정보 / 리뷰) ====================
+        window.switchStoryTab = (tab) => {
+            const isDetail = tab === 'detail';
+            document.getElementById('tabPanel-detail').classList.toggle('hidden', !isDetail);
+            document.getElementById('tabPanel-reviews').classList.toggle('hidden', isDetail);
+
+            const btnD = document.getElementById('tabBtn-detail');
+            const btnR = document.getElementById('tabBtn-reviews');
+
+            if (isDetail) {
+                btnD.className = 'pb-3.5 text-sm font-bold text-[#8c4a32] border-b-2 border-[#8c4a32] transition';
+                btnR.className = 'pb-3.5 text-sm font-semibold text-[#8d7f70] hover:text-[#2c2522] border-b-2 border-transparent transition';
+            } else {
+                btnR.className = 'pb-3.5 text-sm font-bold text-[#8c4a32] border-b-2 border-[#8c4a32] transition';
+                btnD.className = 'pb-3.5 text-sm font-semibold text-[#8d7f70] hover:text-[#2c2522] border-b-2 border-transparent transition';
+            }
+        };
+
+        // ==================== 갤러리 슬라이드 ====================
         function updateSlide(idx) {
             if (!slides.length) return;
             currentIdx = (idx + slides.length) % slides.length;
@@ -147,11 +190,271 @@
             });
         }
 
+        // ==================== 하트(좋아요) 상태 동기화 & 토글 취소 ====================
+        function renderLikeState() {
+            const liked = localStorage.getItem('liked_story_' + storyId) === '1';
+            document.getElementById('likeHeart').textContent = liked ? '❤️' : '🤍';
+            document.getElementById('likeCount').textContent = Math.max(0, currentStory?.likes || 0).toLocaleString();
+        }
+
+        document.getElementById('likeBtn').addEventListener('click', async () => {
+            if (!currentStory) return;
+            const storageKey = 'liked_story_' + storyId;
+            const alreadyLiked = localStorage.getItem(storageKey) === '1';
+
+            if (alreadyLiked) {
+                // 좋아요 취소
+                localStorage.removeItem(storageKey);
+                const nextLikes = Math.max(0, (currentStory.likes || 0) - 1);
+                currentStory.likes = nextLikes;
+                renderLikeState();
+                await db.from('stories').update({ likes: nextLikes }).eq('id', storyId);
+            } else {
+                // 좋아요 등록
+                localStorage.setItem(storageKey, '1');
+                const nextLikes = (currentStory.likes || 0) + 1;
+                currentStory.likes = nextLikes;
+                renderLikeState();
+                await db.from('stories').update({ likes: nextLikes }).eq('id', storyId);
+            }
+        });
+
+        // ==================== 카카오톡 로그인 & 고유 닉네임 연동 ====================
+        window.loginWithKakao = async () => {
+            await db.auth.signInWithOAuth({
+                provider: 'kakao',
+                options: { redirectTo: location.href }
+            });
+        };
+
+        window.logoutUser = async () => {
+            await db.auth.signOut();
+            currentUser = null;
+            userNickname = '';
+            renderReviewAuthUI();
+            loadStoryReviews();
+        };
+
+        async function syncUserProfile(user) {
+            if (!user) {
+                userNickname = '';
+                return;
+            }
+            const { data } = await db
+                .from('profiles')
+                .select('nickname')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (data?.nickname) {
+                userNickname = data.nickname;
+            } else {
+                await promptSetUniqueNickname(true);
+            }
+        }
+
+        window.promptSetUniqueNickname = async (isFirstSetup = false) => {
+            if (!currentUser) return;
+            const msg = isFirstSetup
+                ? '본명 대신 사용할 고유 닉네임을 설정해 주세요 (2~12자, 중복 불가):'
+                : '변경할 새 닉네임을 입력해 주세요 (2~12자, 중복 불가):';
+
+            const input = prompt(msg, userNickname || '');
+            if (input === null) {
+                if (isFirstSetup && !userNickname) userNickname = '경주여행자';
+                renderReviewAuthUI();
+                return;
+            }
+
+            const trimmed = input.trim();
+            if (trimmed.length < 2 || trimmed.length > 12) {
+                alert('닉네임은 2자 이상 12자 이하로 입력해 주세요.');
+                return promptSetUniqueNickname(isFirstSetup);
+            }
+
+            const { error } = await db
+                .from('profiles')
+                .upsert({ id: currentUser.id, nickname: trimmed, updated_at: new Date().toISOString() });
+
+            if (error) {
+                if (error.code === '23505') {
+                    alert(`'${trimmed}'은(는) 이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.`);
+                    return promptSetUniqueNickname(isFirstSetup);
+                }
+                alert('닉네임 저장 오류: ' + error.message);
+                return;
+            }
+
+            userNickname = trimmed;
+            renderReviewAuthUI();
+            alert(`고유 닉네임 '${trimmed}' 설정이 완료되었습니다!`);
+        };
+
+        window.setReviewRating = (score) => {
+            selectedRating = score;
+            document.querySelectorAll('.star-select-btn').forEach((btn, idx) => {
+                btn.textContent = idx < score ? '★' : '☆';
+                btn.classList.toggle('text-[#d97706]', idx < score);
+                btn.classList.toggle('text-[#d6c7b4]', idx >= score);
+            });
+        };
+
+        function renderReviewAuthUI() {
+            const box = document.getElementById('reviewAuthBox');
+            if (!box) return;
+
+            if (!currentUser) {
+                box.innerHTML = `
+                    <div class="bg-[#faf6f0] border border-[#eadcc9] rounded-2xl p-5 text-center">
+                        <p class="text-xs md:text-sm font-semibold text-[#5c534e] mb-3">
+                            카카오톡으로 간편 로그인하고 경주 여행 후기를 남겨보세요!
+                        </p>
+                        <button type="button" onclick="loginWithKakao()"
+                            class="inline-flex items-center justify-center gap-2 bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-bold text-xs md:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+                            <span>💬</span>
+                            <span>카카오톡으로 로그인하고 리뷰 쓰기</span>
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const displayNick = userNickname || '경주여행자';
+            box.innerHTML = `
+                <form id="storyReviewForm" class="bg-[#faf6f0] border border-[#eadcc9] rounded-2xl p-4 md:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-bold text-[#8c4a32]">✍️ ${esc(displayNick)}</span>
+                            <button type="button" onclick="promptSetUniqueNickname(false)" class="text-[11px] text-[#8d7f70] underline hover:text-[#2c2522]">닉네임 변경</button>
+                            <span class="text-[#d6c7b4]">|</span>
+                            <button type="button" onclick="logoutUser()" class="text-[11px] text-[#8d7f70] underline hover:text-[#2c2522]">로그아웃</button>
+                        </div>
+                        <div class="flex items-center gap-1 text-lg" aria-label="별점 선택">
+                            ${[1, 2, 3, 4, 5].map(n => `
+                                <button type="button" onclick="setReviewRating(${n})" class="star-select-btn ${n <= selectedRating ? 'text-[#d97706]' : 'text-[#d6c7b4]'} leading-none">
+                                    ${n <= selectedRating ? '★' : '☆'}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <textarea id="storyReviewInput" rows="2" required placeholder="다녀오신 소감이나 추천 팁을 자유롭게 남겨주세요."
+                            class="flex-1 bg-white border border-[#e6d5c3] rounded-xl px-3.5 py-2.5 text-xs md:text-sm outline-none focus:border-[#8c4a32] resize-none"></textarea>
+                        <button type="submit" id="storyReviewSubmitBtn"
+                            class="shrink-0 bg-[#8c4a32] hover:bg-[#733b27] text-white font-bold text-xs md:text-sm px-4 rounded-xl transition">
+                            등록
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('storyReviewForm').addEventListener('submit', submitStoryReview);
+        }
+
+        // ==================== 스토리 리뷰 조회 · 등록 · 삭제 ====================
+        async function loadStoryReviews() {
+            const listEl = document.getElementById('storyReviewsList');
+            const { data, error } = await db
+                .from('story_reviews')
+                .select('*')
+                .eq('story_id', storyId)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                listEl.innerHTML = '<div class="text-center py-6 text-xs text-[#8d7f70]">아직 등록된 리뷰가 없습니다.</div>';
+                return;
+            }
+
+            const reviews = data || [];
+            document.getElementById('reviewTopCount').textContent = reviews.length.toLocaleString();
+            document.getElementById('reviewTabCount').textContent = reviews.length.toLocaleString();
+
+            if (reviews.length === 0) {
+                listEl.innerHTML = '<div class="text-center py-10 text-xs md:text-sm text-[#8d7f70]">첫 번째 여행 리뷰를 남겨보세요!</div>';
+                return;
+            }
+
+            listEl.innerHTML = reviews.map(rv => {
+                const isMine = currentUser && rv.user_id === currentUser.id;
+                const dateStr = (rv.created_at || '').slice(0, 10);
+                return `
+                    <div class="py-4">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs md:text-sm font-bold text-[#2c2522]">${esc(rv.author_name)}</span>
+                                <span class="text-xs text-[#d97706]">${'★'.repeat(rv.rating || 5)}</span>
+                                <span class="text-[11px] text-[#8d7f70]">${esc(dateStr)}</span>
+                            </div>
+                            ${isMine ? `<button type="button" onclick="deleteStoryReview(${rv.id})" class="text-[11px] text-red-500 hover:underline">삭제</button>` : ''}
+                        </div>
+                        <p class="text-xs md:text-sm text-[#3d3531] leading-relaxed whitespace-pre-line">${esc(rv.content)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitStoryReview(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const input = document.getElementById('storyReviewInput');
+            const btn = document.getElementById('storyReviewSubmitBtn');
+            const content = input.value.trim();
+            if (!content) return;
+
+            btn.disabled = true;
+            btn.textContent = '등록중';
+
+            const { error } = await db.from('story_reviews').insert([{
+                story_id: Number(storyId),
+                user_id: currentUser.id,
+                author_name: userNickname || '경주여행자',
+                rating: selectedRating,
+                content
+            }]);
+
+            btn.disabled = false;
+            btn.textContent = '등록';
+
+            if (error) {
+                alert('리뷰 등록 실패: ' + error.message);
+                return;
+            }
+
+            input.value = '';
+            selectedRating = 5;
+            renderReviewAuthUI();
+            loadStoryReviews();
+        }
+
+        window.deleteStoryReview = async (reviewId) => {
+            if (!confirm('작성하신 리뷰를 삭제할까요?')) return;
+            const { error } = await db.from('story_reviews').delete().eq('id', reviewId);
+            if (error) alert('삭제 실패: ' + error.message);
+            else loadStoryReviews();
+        };
+
+        // ==================== 초기 데이터 로드 ====================
         async function initStory() {
             if (!storyId) {
                 location.href = 'stories.html';
                 return;
             }
+
+            // 로그인 세션 확인
+            const { data: { session } } = await db.auth.getSession();
+            currentUser = session?.user || null;
+            if (currentUser) await syncUserProfile(currentUser);
+            renderReviewAuthUI();
+
+            db.auth.onAuthStateChange(async (_event, session) => {
+                currentUser = session?.user || null;
+                if (currentUser) await syncUserProfile(currentUser);
+                renderReviewAuthUI();
+                loadStoryReviews();
+            });
+
             const { data, error } = await db.from('stories').select('*').eq('id', storyId).single();
             if (error || !data) {
                 document.getElementById('loadingBox').textContent = '해당 이야기를 찾을 수 없습니다.';
@@ -177,42 +480,28 @@
                 bodyEl.textContent = rawBody;
             }
 
-            // 조회수 증가
+            // 조회수 증가 및 좋아요 상태 반영
             const nextViews = (data.views || 0) + 1;
             document.getElementById('viewCount').textContent = nextViews.toLocaleString();
-            document.getElementById('likeCount').textContent = (data.likes || 0).toLocaleString();
+            renderLikeState();
             db.from('stories').update({ views: nextViews }).eq('id', storyId).then(() => {});
 
-            // 썸네일 스트립 렌더링
+            // 상단 썸네일 스트립 렌더링
             document.getElementById('thumbStrip').innerHTML = slides.map((url, i) => `
                 <button type="button" onclick="updateSlide(${i})" class="thumb-item aspect-[16/10] rounded-xl overflow-hidden border border-[#e8e2d8] transition opacity-60">
                     <img src="${esc(url)}" class="w-full h-full object-cover">
                 </button>
             `).join('');
 
-            // 본문 에디터에 직접 사진을 삽입하지 않은 경우에만 하단에 갤러리 사진을 자동 나열
-            const hasInlineImages = /<img\b/i.test(rawBody);
-            document.getElementById('detailGallery').innerHTML = hasInlineImages
-                ? ''
-                : slides.map(url => `<img src="${esc(url)}" class="w-full rounded-2xl border border-[#e8e2d8] shadow-sm">`).join('');
-
             updateSlide(0);
+            loadStoryReviews();
+
             document.getElementById('loadingBox').classList.add('hidden');
             document.getElementById('storyArticle').classList.remove('hidden');
         }
 
         document.getElementById('prevSlideBtn').addEventListener('click', () => updateSlide(currentIdx - 1));
         document.getElementById('nextSlideBtn').addEventListener('click', () => updateSlide(currentIdx + 1));
-
-        document.getElementById('likeBtn').addEventListener('click', async () => {
-            if (!currentStory || sessionStorage.getItem('liked_story_' + storyId)) return;
-            sessionStorage.setItem('liked_story_' + storyId, '1');
-            const nextLikes = (currentStory.likes || 0) + 1;
-            currentStory.likes = nextLikes;
-            document.getElementById('likeHeart').textContent = '❤️';
-            document.getElementById('likeCount').textContent = nextLikes.toLocaleString();
-            await db.from('stories').update({ likes: nextLikes }).eq('id', storyId);
-        });
 
         document.getElementById('shareBtn').addEventListener('click', () => {
             navigator.clipboard?.writeText(location.href);
