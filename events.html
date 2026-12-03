@@ -71,65 +71,49 @@
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-                <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
-   <!-- 1. 갈색 상단 앱 헤더 (중복 타이틀 & 흰색 탭 박스 제거) -->
-<header class="bg-[#7b432a] text-white sticky top-0 z-50 shadow-xs">
-    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-        <!-- 왼쪽: 뒤로가기 + 페이지 제목 (1번만 표시) -->
-        <div class="flex items-center gap-2.5 min-w-0">
-            <a href="index.html" class="text-sm font-semibold text-white/90 hover:text-white shrink-0">
-                &lsaquo; 홈
-            </a>
-            <h1 class="text-base md:text-lg font-bold font-batang truncate">
-                지금 즐기는 축제와 행사
-            </h1>
-        </div>
+               <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
+<div id="eventListView">
+    <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- 왼쪽: 뒤로가기 + 페이지 제목 -->
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white shrink-0">
+                    <span class="text-lg leading-none">‹</span>
+                    <span>홈</span>
+                </a>
+                <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
+            </div>
 
-        <!-- 오른쪽: 다국어 버튼만 깔끔하게 유지 -->
-        <div id="langMenuWrap" class="relative notranslate shrink-0">
-            <!-- 기존 언어 선택 버튼 코드 위치 -->
-        </div>
-    </div>
-</header>
-
-<!-- 2. 카테고리 탭은 갈색 헤더 바깥(본문 상단)으로 분리 -->
-<div class="bg-white border-b border-[#e8e2d8]">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-4 overflow-x-auto no-scrollbar text-sm">
-        <!-- 기존 전체 / 진행중 / 예정 행사 / 축제 / 공연 / 전시 / 팝업·플리마켓 버튼들 -->
-    </div>
-</div>
-                
-                <!-- 다국어 선택 버튼 (기존 <div class="w-8"></div> 자리) -->
-                <div class="relative notranslate z-[999] shrink-0" id="langMenuWrap">
-                    <button type="button" onclick="toggleLangMenu(event)" aria-label="언어 선택"
-                        class="touch-manipulation inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full transition">
-                        <span>🌐</span>
-                        <span id="currentLangLabel">한국어</span>
-                        <span class="text-[9px]">▾</span>
-                    </button>
-                    <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs text-[#2c2522]">
-                        <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 한국어</button>
-                        <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 English</button>
-                        <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 日本語</button>
-                        <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 中文(简体)</button>
-                    </div>
+            <!-- 오른쪽: 다국어 선택 버튼 -->
+            <div class="relative notranslate z-[999] shrink-0" id="langMenuWrap">
+                <button type="button" onclick="toggleLangMenu(event)" aria-label="언어 선택"
+                    class="touch-manipulation inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full transition">
+                    <span>🌐</span>
+                    <span id="currentLangLabel">한국어</span>
+                    <span class="text-[9px]">▾</span>
+                </button>
+                <div id="langDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-[#e6d5c3] rounded-2xl shadow-xl py-1.5 z-[999] text-xs text-[#2c2522]">
+                    <button type="button" onclick="changeSiteLanguage('ko', '한국어')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 한국어</button>
+                    <button type="button" onclick="changeSiteLanguage('en', 'English')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 English</button>
+                    <button type="button" onclick="changeSiteLanguage('ja', '日本語')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 日本語</button>
+                    <button type="button" onclick="changeSiteLanguage('zh-CN', '中文(简体)')" class="w-full px-3.5 py-2 text-left hover:bg-[#faf6f0] font-medium">🌐 中文(简体)</button>
                 </div>
             </div>
-            </div>
+        </div>
 
-            <!-- 상태 & 카테고리 필터 탭 -->
-            <div class="bg-white text-[#5c534e] border-b border-[#e8e2d8]">
-                <div id="eventFilterTabs" class="max-w-4xl mx-auto px-4 flex items-center gap-5 overflow-x-auto no-scrollbar text-xs md:text-sm">
-                    <button type="button" data-filter="all" class="ev-tab-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0">전체</button>
-                    <button type="button" data-filter="ongoing" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">진행중</button>
-                    <button type="button" data-filter="upcoming" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">예정 행사</button>
-                    <button type="button" data-filter="축제" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">축제</button>
-                    <button type="button" data-filter="공연" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">공연</button>
-                    <button type="button" data-filter="전시" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">전시</button>
-                    <button type="button" data-filter="팝업·플리마켓" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">팝업·플리마켓</button>
-                </div>
+        <!-- 상태 & 카테고리 필터 탭 (갈색 바 바로 아래 흰색 줄 전체 폭) -->
+        <div class="bg-white text-[#5c534e] border-b border-[#e8e2d8]">
+            <div id="eventFilterTabs" class="max-w-4xl mx-auto px-4 flex items-center gap-5 overflow-x-auto no-scrollbar text-xs md:text-sm">
+                <button type="button" data-filter="all" class="ev-tab-btn py-2.5 font-bold text-[#7b432a] border-b-2 border-[#7b432a] shrink-0">전체</button>
+                <button type="button" data-filter="ongoing" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">진행중</button>
+                <button type="button" data-filter="upcoming" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">예정 행사</button>
+                <button type="button" data-filter="축제" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">축제</button>
+                <button type="button" data-filter="공연" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">공연</button>
+                <button type="button" data-filter="전시" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">전시</button>
+                <button type="button" data-filter="팝업·플리마켓" class="ev-tab-btn py-2.5 font-medium text-[#6b5b4d] border-b-2 border-transparent shrink-0">팝업·플리마켓</button>
             </div>
-        </header>
+        </div>
+    </header>
 
         <main class="max-w-4xl mx-auto w-full px-4 py-6 pb-14">
             <div class="flex items-center justify-between mb-4">
