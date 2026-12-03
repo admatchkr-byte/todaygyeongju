@@ -71,24 +71,33 @@
 </head>
 <body class="bg-[#faf8f5] min-h-screen flex flex-col">
 
-    <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
-    <div id="eventListView">
-        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
-            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white shrink-0">
-                    <span class="text-lg leading-none">‹</span>
-                    <span>홈</span>
-                </a>
-                <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
                 <!-- ==================== 1. 전체 행사 목록 화면 ==================== -->
-    <div id="eventListView">
-        <header class="bg-[#7b432a] text-white sticky top-0 z-40 shadow-xs">
-            <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-                <a href="index.html" class="inline-flex items-center gap-1 text-sm font-medium text-white/95 hover:text-white shrink-0">
-                    <span class="text-lg leading-none">‹</span>
-                    <span>홈</span>
-                </a>
-                <h1 class="text-base md:text-lg font-bold tracking-tight truncate">지금 즐기는 축제와 행사</h1>
+   <!-- 1. 갈색 상단 앱 헤더 (중복 타이틀 & 흰색 탭 박스 제거) -->
+<header class="bg-[#7b432a] text-white sticky top-0 z-50 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+        <!-- 왼쪽: 뒤로가기 + 페이지 제목 (1번만 표시) -->
+        <div class="flex items-center gap-2.5 min-w-0">
+            <a href="index.html" class="text-sm font-semibold text-white/90 hover:text-white shrink-0">
+                &lsaquo; 홈
+            </a>
+            <h1 class="text-base md:text-lg font-bold font-batang truncate">
+                지금 즐기는 축제와 행사
+            </h1>
+        </div>
+
+        <!-- 오른쪽: 다국어 버튼만 깔끔하게 유지 -->
+        <div id="langMenuWrap" class="relative notranslate shrink-0">
+            <!-- 기존 언어 선택 버튼 코드 위치 -->
+        </div>
+    </div>
+</header>
+
+<!-- 2. 카테고리 탭은 갈색 헤더 바깥(본문 상단)으로 분리 -->
+<div class="bg-white border-b border-[#e8e2d8]">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-4 overflow-x-auto no-scrollbar text-sm">
+        <!-- 기존 전체 / 진행중 / 예정 행사 / 축제 / 공연 / 전시 / 팝업·플리마켓 버튼들 -->
+    </div>
+</div>
                 
                 <!-- 다국어 선택 버튼 (기존 <div class="w-8"></div> 자리) -->
                 <div class="relative notranslate z-[999] shrink-0" id="langMenuWrap">
