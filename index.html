@@ -486,6 +486,139 @@
             </div>
         </section>
 
+        <!-- ==================== 경주여행이야기 (클릭 시 정사각형→직사각형 확장 슬라이드) ==================== -->
+<section class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl md:text-2xl font-bold font-batang text-[#2c2522]">경주여행이야기</h2>
+        <a href="stories.html" class="text-xs md:text-sm font-semibold text-[#6b5b4d] hover:text-[#8c4a32] transition">
+            더보기 +
+        </a>
+    </div>
+
+    <!-- 가로 스크롤 트랙 (좌우 살짝 잘리는 Peek 효과) -->
+    <div id="gyeongjuStoryTrack" class="flex gap-3.5 md:gap-5 overflow-x-auto pb-3 scroll-smooth" style="scrollbar-width:none; -ms-overflow-style:none;">
+        <div class="text-xs text-[#8d7f70] py-10">경주여행이야기를 불러오는 중입니다...</div>
+    </div>
+
+    <!-- 하단 페이지네이션 인디케이터 (갈색 긴 막대 + 점) -->
+    <div id="gyeongjuStoryDots" class="flex items-center gap-1.5 mt-3"></div>
+</section>
+
+<style>
+    #gyeongjuStoryTrack::-webkit-scrollbar { display: none; }
+    .story-expand-card {
+        flex: 0 0 155px;
+        width: 155px;
+        transition: all 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .story-expand-card.is-expanded {
+        flex: 0 0 300px;
+        width: 300px;
+    }
+    @media (min-width: 768px) {
+        .story-expand-card {
+            flex: 0 0 220px;
+            width: 220px;
+        }
+        .story-expand-card.is-expanded {
+            flex: 0 0 430px;
+            width: 430px;
+        }
+    }
+</style>
+
+<script>
+    (async function initHomeStories() {
+        const track = document.getElementById('gyeongjuStoryTrack');
+        const dotsWrap = document.getElementById('gyeongjuStoryDots');
+        if (!track || !window.supabase) return;
+
+        const storyDb = window.supabase.createClient(
+            'https://cgwqpgmfyryegykvggyp.supabase.co',
+            'sb_publishable_7nrf_n8X346CPb-5LWZycA_P3aVc--Q',
+            { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+        );
+
+        const { data, error } = await storyDb
+            .from('stories')
+            .select('id, title, images')
+            .order('created_at', { ascending: false })
+            .limit(10);
+
+        if (error || !data || data.length === 0) {
+            track.innerHTML = '<div class="text-xs text-[#8d7f70] py-8">관리자 페이지에서 첫 번째 경주여행이야기를 등록해 주세요!</div>';
+            return;
+        }
+
+        let activeIndex = -1;
+        const escStr = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        track.innerHTML = data.map((item, idx) => {
+            const imgUrl = (Array.isArray(item.images) && item.images[0])
+                ? item.images[0]
+                : 'https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=800&q=80';
+            return `
+                <div class="story-expand-card cursor-pointer select-none group" data-idx="${idx}" data-id="${item.id}">
+                    <div class="h-[155px] md:h-[220px] w-full rounded-2xl overflow-hidden bg-[#efe8de] border border-[#e8e2d8] shadow-sm relative">
+                        <img src="${escStr(imgUrl)}" alt="${escStr(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <p class="mt-2.5 text-center text-xs md:text-sm font-semibold text-[#2c2522] line-clamp-2 leading-snug px-1">
+                        ${escStr(item.title)}
+                    </p>
+                </div>
+            `;
+        }).join('');
+
+        dotsWrap.innerHTML = data.map((_, idx) => `
+            <button type="button" aria-label="${idx + 1}번 이야기" data-dot="${idx}"
+                class="story-dot h-1.5 w-1.5 rounded-full bg-[#d6c7b4] transition-all duration-300"></button>
+        `).join('');
+
+        function setActiveStory(idx) {
+            activeIndex = idx;
+            const cards = track.querySelectorAll('.story-expand-card');
+            const dots = dotsWrap.querySelectorAll('.story-dot');
+
+            cards.forEach((c, i) => {
+                if (i === idx) {
+                    c.classList.add('is-expanded');
+                    c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    c.classList.remove('is-expanded');
+                }
+            });
+
+            dots.forEach((d, i) => {
+                if (i === idx) {
+                    d.classList.remove('w-1.5', 'bg-[#d6c7b4]');
+                    d.classList.add('w-6', 'bg-[#7b432a]');
+                } else {
+                    d.classList.remove('w-6', 'bg-[#7b432a]');
+                    d.classList.add('w-1.5', 'bg-[#d6c7b4]');
+                }
+            });
+        }
+
+        track.querySelectorAll('.story-expand-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const idx = Number(card.dataset.idx);
+                const id = card.dataset.id;
+                if (activeIndex === idx) {
+                    // 이미 직사각형으로 펼쳐진 카드를 한 번 더 누르면 상세 페이지로 이동
+                    location.href = `story.html?id=${id}`;
+                } else {
+                    // 처음 누르면 정사각형 → 직사각형으로 부드럽게 확장
+                    setActiveStory(idx);
+                }
+            });
+        });
+
+        dotsWrap.querySelectorAll('.story-dot').forEach(dot => {
+            dot.addEventListener('click', () => setActiveStory(Number(dot.dataset.dot)));
+        });
+    })();
+</script>
+
         <!-- 5. 지금 즐기는 축제와 행사 (비짓제주 스타일 4열 포스터 + 2초 자동 슬라이드) -->
         <section id="events" class="max-w-6xl mx-auto px-4 mb-12">
             <div class="flex items-center justify-between gap-2 mb-5">
